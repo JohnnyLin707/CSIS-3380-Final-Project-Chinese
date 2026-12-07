@@ -87,6 +87,21 @@
   .tag.easy{background:#eaf8f1;color:var(--ok)} .tag.mid{background:#fff5e5;color:var(--warn)} .tag.hard{background:#fff0f2;color:var(--danger)}
   pre{background:#131c2f;color:#dce7ff;border-radius:12px;padding:15px 17px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6}
   pre .k{color:#6a9955} pre .b{color:#569cd6} pre .y{color:#dcdcaa}
+  #recipebox-code{scroll-margin-top:72px}
+  .code-vault{margin-top:28px}
+  .code-vault h3{margin:0 0 6px}
+  .code-group{margin:22px 0 8px;color:var(--brand);font-size:15px;font-weight:800}
+  details.code-file{background:#fff;border:1px solid var(--line);border-radius:12px;margin:9px 0;overflow:hidden;box-shadow:var(--shadow)}
+  details.code-file summary{cursor:pointer;list-style:none;padding:12px 15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#f8fafe}
+  details.code-file summary::-webkit-details-marker{display:none}
+  details.code-file summary:before{content:"+";width:20px;height:20px;border-radius:6px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:12px;flex:none}
+  details.code-file[open] summary:before{content:"−"}
+  details.code-file summary:hover{background:#eef2ff}
+  .file-path{font-family:var(--mono);font-size:12.5px;color:#23345c;font-weight:700;word-break:break-all}
+  .code-toolbar{display:flex;justify-content:flex-end;padding:8px 12px 0;background:#131c2f}
+  .copy-btn{background:#243554;color:#dce7ff;border:1px solid #3a4d6d;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer}
+  .copy-btn:hover{background:#345081}
+  .code-file pre{margin:0;border-radius:0 0 12px 12px;max-height:560px}
   .steps{counter-reset:s;display:grid;gap:12px}
   .step{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 18px 16px 58px;position:relative}
   .step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
@@ -122,6 +137,7 @@
     <a href="#deepdive">主题详细拆分</a>
     <a href="#plan">落地路线</a>
     <a href="#recipebox-build">RecipeBox 建立过程</a>
+    <a href="#recipebox-code">RecipeBox 完整源码</a>
     <a href="#checks">提交清单</a>
     <a href="#sources">PDF 出处</a>
   </div>
@@ -650,6 +666,2277 @@ npm start          <span class="y"># http://localhost:5001</span></pre>
   <div class="callout red">
     <strong>实测结果：</strong>前端 <code>npm run build</code> 通过；<code>GET /api/recipes</code> 返回 20 道；<code>?tag=Persian</code> 返回 7 道；<code>egg, cheese</code> 命中 6 道，Miso Ramen 为 100% match；POST / PUT / DELETE 全部通过；构建后的页面由 Express 返回 200。应用文件扫描结果为中文 0 处，中文只存在于单独的 <code>README.zh-CN.md</code>。
   </div>
+<div id="recipebox-code">
+  <h3>RecipeBox 完整源码（逐字来自项目文件）</h3>
+  <p class="lead">下面按建立顺序把每个文件原样贴出。点击文件名展开，点右上角 <strong>Copy</strong> 直接复制。  步骤 1 是范围决策，步骤 5 的 Interesting Feature 后端在 <code>recipes.js</code> 的 <code>/match</code> 路由，前端在 <code>PantryMatcher.jsx</code>，已分别包含在下方。</p>
+  <div class="callout"><strong>使用说明：</strong>按分组从上到下新建文件并粘贴内容即可还原整个项目。<code>package-lock.json</code> 由 <code>npm install</code> 自动生成，体积较大，不内嵌；中文说明在 <a href="./recipebox/README.zh-CN.md">README.zh-CN.md</a>。</div>
+<div class="code-group">步骤 2｜项目骨架：先建这些配置文件</div>
+<details class="code-file" data-path="recipebox/.gitignore">
+  <summary><span class="file-path">recipebox/.gitignore</span><span class="mini">忽略依赖与构建产物</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>node_modules/
+dist/
+.env
+.DS_Store
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/server/package.json">
+  <summary><span class="file-path">recipebox/server/package.json</span><span class="mini">后端依赖与脚本</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "name": "recipebox-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express REST API for the RecipeBox final project",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mongoose": "^8.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/server/.env.example">
+  <summary><span class="file-path">recipebox/server/.env.example</span><span class="mini">复制为 .env 后使用</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>PORT=5001
+MONGODB_URI=mongodb://127.0.0.1:27017/recipebox
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/package.json">
+  <summary><span class="file-path">recipebox/client/package.json</span><span class="mini">前端依赖与脚本</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "name": "recipebox-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "React frontend for the RecipeBox final project",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.8"
+  }
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/vite.config.js">
+  <summary><span class="file-path">recipebox/client/vite.config.js</span><span class="mini">dev server 与 /api 代理</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+    proxy: {
+      '/api': 'http://localhost:5001'
+    }
+  }
+});
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/index.html">
+  <summary><span class="file-path">recipebox/client/index.html</span><span class="mini">Vite 入口 HTML</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8" /&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+    &lt;meta name="description" content="RecipeBox - a personal recipe collection with Persian, Chinese, and Japanese dishes." /&gt;
+    &lt;title&gt;RecipeBox&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id="root"&gt;&lt;/div&gt;
+    &lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+</details>
+<div class="code-group">步骤 3｜数据模型与 20 道菜种子数据</div>
+<details class="code-file" data-path="recipebox/server/models/Recipe.js">
+  <summary><span class="file-path">recipebox/server/models/Recipe.js</span><span class="mini">Mongoose schema</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import mongoose from 'mongoose';
+
+const recipeSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    ingredients: { type: [String], required: true, default: [] },
+    steps: { type: [String], required: true, default: [] },
+    tags: { type: [String], required: true, default: [] }
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model('Recipe', recipeSchema);
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/server/scripts/seed.js">
+  <summary><span class="file-path">recipebox/server/scripts/seed.js</span><span class="mini">7 Persian + 7 Chinese + 6 Japanese</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import Recipe from '../models/Recipe.js';
+
+dotenv.config();
+
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/recipebox';
+
+const recipes = [
+  {
+    title: 'Chelow Kabab (Saffron Rice with Grilled Kebab)',
+    ingredients: [
+      'basmati rice',
+      'saffron threads',
+      'unsalted butter',
+      'ground beef',
+      'onion',
+      'plain yogurt',
+      'lemon juice',
+      'salt',
+      'black pepper'
+    ],
+    steps: [
+      'Soak the rice in cold water for 20 minutes, then drain.',
+      'Boil the rice until tender, then steam it with melted butter and crushed saffron.',
+      'Mix the beef with grated onion, yogurt, lemon juice, salt, and pepper.',
+      'Shape the meat onto skewers and grill until browned and cooked through.',
+      'Serve the kebab over saffron rice with extra butter on top.'
+    ],
+    tags: ['Persian', 'Main', 'Rice', 'Grill']
+  },
+  {
+    title: 'Ghormeh Sabzi (Herb and Kidney Bean Stew)',
+    ingredients: [
+      'kidney beans',
+      'parsley',
+      'cilantro',
+      'chives',
+      'onion',
+      'dried lime',
+      'beef',
+      'turmeric',
+      'vegetable oil',
+      'salt'
+    ],
+    steps: [
+      'Soak the kidney beans overnight, then drain and set aside.',
+      'Chop the parsley, cilantro, and chives finely, then saute them with onion and turmeric.',
+      'Add the beef, beans, dried lime, salt, and enough water to cover.',
+      'Simmer gently for 90 minutes until the beans are tender and the stew is thick.',
+      'Serve with white rice or flatbread.'
+    ],
+    tags: ['Persian', 'Main', 'Stew', 'Beans']
+  },
+  {
+    title: 'Fesenjan (Pomegranate and Walnut Stew)',
+    ingredients: [
+      'chicken thighs',
+      'walnuts',
+      'pomegranate molasses',
+      'onion',
+      'turmeric',
+      'chicken broth',
+      'sugar',
+      'salt'
+    ],
+    steps: [
+      'Grind the walnuts until they resemble coarse sand.',
+      'Saute the onion and turmeric until soft, then add the chicken and brown lightly.',
+      'Stir in the walnuts, pomegranate molasses, broth, sugar, and salt.',
+      'Simmer for 60 minutes until the sauce is dark and glossy.',
+      'Serve with steamed rice.'
+    ],
+    tags: ['Persian', 'Main', 'Stew', 'Nuts']
+  },
+  {
+    title: 'Tahchin (Saffron Rice Cake)',
+    ingredients: [
+      'basmati rice',
+      'plain yogurt',
+      'saffron threads',
+      'egg yolks',
+      'unsalted butter',
+      'dried barberries',
+      'slivered almonds',
+      'salt'
+    ],
+    steps: [
+      'Parboil the rice, then drain and cool slightly.',
+      'Whisk the yogurt, saffron, egg yolks, and salt in a large bowl.',
+      'Fold the rice into the yogurt mixture until every grain is coated.',
+      'Layer the rice in a buttered pot, scatter barberries and almonds inside, and dot with butter.',
+      'Cook on low heat until a golden crust forms, then invert onto a plate.'
+    ],
+    tags: ['Persian', 'Main', 'Rice', 'Vegetarian']
+  },
+  {
+    title: 'Ash Reshteh (Noodle and Herb Soup)',
+    ingredients: [
+      'thin egg noodles',
+      'kidney beans',
+      'chickpeas',
+      'spinach',
+      'parsley',
+      'cilantro',
+      'onion',
+      'garlic',
+      'vegetable broth',
+      'dried mint'
+    ],
+    steps: [
+      'Cook the beans and chickpeas until tender, then drain.',
+      'Saute the onion and garlic, then add the chopped herbs and spinach.',
+      'Pour in the broth and add the beans and chickpeas.',
+      'Add the noodles and simmer until soft.',
+      'Finish with dried mint stirred in just before serving.'
+    ],
+    tags: ['Persian', 'Soup', 'Vegetarian', 'Noodles']
+  },
+  {
+    title: 'Baghali Polo (Dill and Fava Bean Rice)',
+    ingredients: [
+      'basmati rice',
+      'fava beans',
+      'fresh dill',
+      'saffron threads',
+      'unsalted butter',
+      'onion',
+      'salt'
+    ],
+    steps: [
+      'Soak the rice and fava beans separately in cold water.',
+      'Boil the rice until nearly tender, then drain.',
+      'Chop the dill and onion finely.',
+      'Layer the rice with beans, dill, onion, butter, saffron, and salt in a pot.',
+      'Steam on low heat until fragrant and fluffy.'
+    ],
+    tags: ['Persian', 'Main', 'Rice', 'Vegetarian']
+  },
+  {
+    title: 'Sholeh Zard (Saffron Rice Pudding)',
+    ingredients: [
+      'basmati rice',
+      'sugar',
+      'saffron threads',
+      'unsalted butter',
+      'cinnamon',
+      'rose water',
+      'slivered almonds',
+      'water'
+    ],
+    steps: [
+      'Rinse the rice, then cook it with water until very soft.',
+      'Add sugar and crushed saffron, stirring constantly.',
+      'Cook until the pudding thickens and holds a soft shape.',
+      'Stir in butter and rose water.',
+      'Serve warm or cold with cinnamon and almonds on top.'
+    ],
+    tags: ['Persian', 'Dessert', 'Vegetarian', 'Rice']
+  },
+  {
+    title: 'Kung Pao Chicken',
+    ingredients: [
+      'chicken breast',
+      'peanuts',
+      'dried red chilies',
+      'bell pepper',
+      'scallions',
+      'garlic',
+      'ginger',
+      'soy sauce',
+      'rice vinegar',
+      'sugar',
+      'cornstarch'
+    ],
+    steps: [
+      'Cut the chicken into small cubes and toss with cornstarch.',
+      'Mix soy sauce, rice vinegar, sugar, and a splash of water into a sauce.',
+      'Sear the chicken in a hot wok until browned.',
+      'Add chilies, garlic, ginger, bell pepper, and scallions, then stir-fry briefly.',
+      'Pour in the sauce, toss until glossy, and finish with peanuts.'
+    ],
+    tags: ['Chinese', 'Main', 'Spicy', 'Chicken']
+  },
+  {
+    title: 'Mapo Tofu',
+    ingredients: [
+      'firm tofu',
+      'ground pork',
+      'doubanjiang',
+      'Sichuan peppercorns',
+      'garlic',
+      'ginger',
+      'scallions',
+      'chicken broth',
+      'cornstarch',
+      'sesame oil'
+    ],
+    steps: [
+      'Cut the tofu into cubes and soak briefly in warm water.',
+      'Brown the pork with garlic, ginger, and doubanjiang in a wok.',
+      'Add the broth and tofu, then simmer for five minutes.',
+      'Stir in a cornstarch slurry until the sauce thickens.',
+      'Finish with sesame oil, scallions, and crushed Sichuan peppercorns.'
+    ],
+    tags: ['Chinese', 'Main', 'Spicy', 'Tofu']
+  },
+  {
+    title: 'Hot and Sour Soup',
+    ingredients: [
+      'shiitake mushrooms',
+      'tofu',
+      'bamboo shoots',
+      'eggs',
+      'chicken broth',
+      'soy sauce',
+      'rice vinegar',
+      'white pepper',
+      'cornstarch',
+      'scallions'
+    ],
+    steps: [
+      'Slice the mushrooms, tofu, and bamboo shoots into thin strips.',
+      'Bring the broth to a boil with soy sauce, rice vinegar, and white pepper.',
+      'Add the mushrooms, tofu, and bamboo shoots, then simmer for five minutes.',
+      'Pour in a cornstarch slurry and stir until the soup thickens.',
+      'Drizzle in beaten eggs and finish with scallions.'
+    ],
+    tags: ['Chinese', 'Soup', 'Spicy']
+  },
+  {
+    title: 'Tomato and Egg Stir-Fry',
+    ingredients: [
+      'tomatoes',
+      'eggs',
+      'scallions',
+      'sugar',
+      'salt',
+      'vegetable oil',
+      'sesame oil'
+    ],
+    steps: [
+      'Beat the eggs with a pinch of salt.',
+      'Scramble the eggs in oil until just set, then remove from the pan.',
+      'Cook the tomatoes with sugar and salt until juicy.',
+      'Return the eggs to the pan and toss to combine.',
+      'Finish with scallions and a few drops of sesame oil.'
+    ],
+    tags: ['Chinese', 'Main', 'Vegetarian', 'Quick']
+  },
+  {
+    title: 'Braised Pork Belly',
+    ingredients: [
+      'pork belly',
+      'soy sauce',
+      'dark soy sauce',
+      'rock sugar',
+      'ginger',
+      'scallions',
+      'star anise',
+      'cooking wine',
+      'water'
+    ],
+    steps: [
+      'Cut the pork belly into thick slices.',
+      'Sear the slices until the edges are browned.',
+      'Add soy sauce, dark soy sauce, rock sugar, ginger, scallions, and star anise.',
+      'Pour in cooking wine and water to cover.',
+      'Braise on low heat until tender and glossy.'
+    ],
+    tags: ['Chinese', 'Main', 'Slow']
+  },
+  {
+    title: 'Dry-Fried Green Beans',
+    ingredients: [
+      'green beans',
+      'ground pork',
+      'dried red chilies',
+      'garlic',
+      'scallions',
+      'soy sauce',
+      'sesame oil',
+      'vegetable oil'
+    ],
+    steps: [
+      'Trim the green beans and cut them into short lengths.',
+      'Fry the beans in oil until blistered, then drain.',
+      'Brown the pork with chilies, garlic, and scallions.',
+      'Return the beans and add soy sauce.',
+      'Toss until coated and finish with sesame oil.'
+    ],
+    tags: ['Chinese', 'Side', 'Spicy']
+  },
+  {
+    title: 'Scallion Pancakes',
+    ingredients: [
+      'all-purpose flour',
+      'water',
+      'scallions',
+      'vegetable oil',
+      'salt',
+      'sesame oil'
+    ],
+    steps: [
+      'Mix flour, water, and salt into a soft dough, then rest for 20 minutes.',
+      'Roll the dough thin, brush with oil and sesame oil, then scatter scallions on top.',
+      'Roll the dough into a spiral, then flatten it into a pancake.',
+      'Pan-fry until both sides are crisp and golden.',
+      'Slice into wedges before serving.'
+    ],
+    tags: ['Chinese', 'Snack', 'Vegetarian', 'Quick']
+  },
+  {
+    title: 'Miso Ramen',
+    ingredients: [
+      'ramen noodles',
+      'red miso paste',
+      'chicken broth',
+      'garlic',
+      'ginger',
+      'sesame oil',
+      'corn',
+      'cheese',
+      'scallions',
+      'soft-boiled egg',
+      'pork belly'
+    ],
+    steps: [
+      'Cook the ramen noodles according to the package directions.',
+      'Saute garlic and ginger in sesame oil, then whisk in the miso paste.',
+      'Add the broth and simmer for five minutes.',
+      'Divide the noodles between bowls and pour the broth over them.',
+      'Top with corn, cheese, scallions, egg, and pork belly.'
+    ],
+    tags: ['Japanese', 'Main', 'Noodles', 'Soup']
+  },
+  {
+    title: 'Chicken Teriyaki',
+    ingredients: [
+      'chicken thighs',
+      'soy sauce',
+      'mirin',
+      'sake',
+      'sugar',
+      'sesame seeds',
+      'scallions'
+    ],
+    steps: [
+      'Mix soy sauce, mirin, sake, and sugar in a small bowl.',
+      'Sear the chicken until browned on both sides.',
+      'Pour the sauce into the pan and simmer until it coats the chicken.',
+      'Slice the chicken and spoon the remaining sauce on top.',
+      'Finish with sesame seeds and scallions.'
+    ],
+    tags: ['Japanese', 'Main', 'Chicken', 'Quick']
+  },
+  {
+    title: 'Okonomiyaki (Savory Pancake)',
+    ingredients: [
+      'cabbage',
+      'all-purpose flour',
+      'eggs',
+      'water',
+      'bonito flakes',
+      'scallions',
+      'pork belly',
+      'okonomiyaki sauce',
+      'Japanese mayonnaise'
+    ],
+    steps: [
+      'Chop the cabbage and scallions into small pieces.',
+      'Mix flour, eggs, and water into a batter, then fold in the vegetables.',
+      'Cook the batter in a skillet and place pork belly on top.',
+      'Flip and cook until the pancake is set and browned.',
+      'Brush with sauce, add mayonnaise, and finish with bonito flakes.'
+    ],
+    tags: ['Japanese', 'Main', 'Quick']
+  },
+  {
+    title: 'Miso Soup',
+    ingredients: [
+      'white miso paste',
+      'vegetarian dashi stock',
+      'silken tofu',
+      'wakame',
+      'scallions'
+    ],
+    steps: [
+      'Soak the wakame in water until soft, then drain.',
+      'Heat the dashi stock without boiling it.',
+      'Add the tofu cubes and wakame.',
+      'Dissolve the miso paste in a ladle of hot stock, then stir it back in.',
+      'Serve immediately with scallions on top.'
+    ],
+    tags: ['Japanese', 'Soup', 'Vegetarian', 'Quick']
+  },
+  {
+    title: 'Salmon Rice Bowl',
+    ingredients: [
+      'salmon fillet',
+      'sushi rice',
+      'rice vinegar',
+      'soy sauce',
+      'mirin',
+      'avocado',
+      'cucumber',
+      'sesame seeds',
+      'nori'
+    ],
+    steps: [
+      'Cook the sushi rice and season it with rice vinegar.',
+      'Mix soy sauce and mirin, then brush it over the salmon.',
+      'Broil the salmon until it flakes easily.',
+      'Slice the avocado and cucumber.',
+      'Serve the rice in bowls and top with salmon, vegetables, sesame seeds, and nori.'
+    ],
+    tags: ['Japanese', 'Main', 'Seafood', 'Rice']
+  },
+  {
+    title: 'Pork Gyoza',
+    ingredients: [
+      'gyoza wrappers',
+      'ground pork',
+      'cabbage',
+      'garlic',
+      'ginger',
+      'soy sauce',
+      'sesame oil',
+      'scallions',
+      'vegetable oil'
+    ],
+    steps: [
+      'Finely chop the cabbage and mix it with pork, garlic, ginger, soy sauce, sesame oil, and scallions.',
+      'Place a spoonful of filling in each wrapper and pleat the edges closed.',
+      'Pan-fry the gyoza until the bottoms are golden.',
+      'Add a splash of water, cover, and steam until the filling is cooked.',
+      'Serve with extra soy sauce on the side.'
+    ],
+    tags: ['Japanese', 'Appetizer', 'Pork', 'Quick']
+  }
+];
+
+async function seed() {
+  await mongoose.connect(MONGODB_URI);
+  await Recipe.deleteMany({});
+  await Recipe.insertMany(recipes);
+  console.log(`Seeded ${recipes.length} recipes.`);
+  await mongoose.disconnect();
+}
+
+seed().catch((error) =&gt; {
+  console.error('Seed failed:', error.message);
+  process.exit(1);
+});
+</code></pre>
+</details>
+<div class="code-group">步骤 4｜Express REST API 与服务器入口</div>
+<details class="code-file" data-path="recipebox/server/routes/recipes.js">
+  <summary><span class="file-path">recipebox/server/routes/recipes.js</span><span class="mini">CRUD + tag filter + Pantry Match</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import express from 'express';
+import Recipe from '../models/Recipe.js';
+
+const router = express.Router();
+
+function normalize(value) {
+  return String(value || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&amp;');
+}
+
+function cleanArray(value) {
+  const items = Array.isArray(value) ? value : String(value || '').split(/[\n,]/);
+  return items.map((item) =&gt; String(item).trim()).filter(Boolean);
+}
+
+function buildRecipeData(body) {
+  const data = {
+    title: String(body.title || '').trim(),
+    ingredients: cleanArray(body.ingredients),
+    steps: cleanArray(body.steps),
+    tags: cleanArray(body.tags)
+  };
+
+  if (!data.title) throw new Error('Title is required.');
+  if (!data.ingredients.length) throw new Error('At least one ingredient is required.');
+  if (!data.steps.length) throw new Error('At least one step is required.');
+
+  return data;
+}
+
+function ingredientMatches(recipeIngredient, wanted) {
+  const stored = normalize(recipeIngredient);
+  if (!stored || !wanted) return false;
+  return stored === wanted || stored.includes(wanted) || wanted.includes(stored);
+}
+
+router.get('/', async (req, res, next) =&gt; {
+  try {
+    const tag = String(req.query.tag || '').trim();
+    const filter = tag
+      ? { tags: { $regex: new RegExp('^' + escapeRegExp(tag) + '$', 'i') } }
+      : {};
+    const recipes = await Recipe.find(filter).sort({ title: 1 });
+    res.json(recipes);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/:id', async (req, res, next) =&gt; {
+  try {
+    const recipe = await Recipe.findById(req.params.id);
+    if (!recipe) return res.status(404).json({ message: 'Recipe not found.' });
+    res.json(recipe);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/', async (req, res, next) =&gt; {
+  try {
+    const data = buildRecipeData(req.body);
+    const recipe = await Recipe.create(data);
+    res.status(201).json(recipe);
+  } catch (error) {
+    if (error.message.includes('required')) {
+      return res.status(400).json({ message: error.message });
+    }
+    next(error);
+  }
+});
+
+router.put('/:id', async (req, res, next) =&gt; {
+  try {
+    const data = buildRecipeData(req.body);
+    const recipe = await Recipe.findByIdAndUpdate(req.params.id, data, {
+      new: true,
+      runValidators: true
+    });
+    if (!recipe) return res.status(404).json({ message: 'Recipe not found.' });
+    res.json(recipe);
+  } catch (error) {
+    if (error.message.includes('required')) {
+      return res.status(400).json({ message: error.message });
+    }
+    next(error);
+  }
+});
+
+router.delete('/:id', async (req, res, next) =&gt; {
+  try {
+    const recipe = await Recipe.findByIdAndDelete(req.params.id);
+    if (!recipe) return res.status(404).json({ message: 'Recipe not found.' });
+    res.json({ ok: true, message: 'Recipe deleted.' });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/match', async (req, res, next) =&gt; {
+  try {
+    const wanted = cleanArray(req.body.ingredients).map(normalize).filter(Boolean);
+
+    if (!wanted.length) {
+      return res.status(400).json({ message: 'Provide at least one ingredient.' });
+    }
+
+    const recipes = await Recipe.find({});
+    const results = recipes
+      .map((recipe) =&gt; {
+        const matched = wanted.filter((item) =&gt;
+          recipe.ingredients.some((owned) =&gt; ingredientMatches(owned, item))
+        );
+        const missing = wanted.filter((item) =&gt; !matched.includes(item));
+        const coverage = Math.round((matched.length / wanted.length) * 100);
+
+        return {
+          ...recipe.toObject(),
+          match: {
+            matched,
+            missing,
+            coverage,
+            count: matched.length
+          }
+        };
+      })
+      .filter((recipe) =&gt; recipe.match.count &gt; 0)
+      .sort(
+        (a, b) =&gt;
+          b.match.count - a.match.count ||
+          b.match.coverage - a.match.coverage ||
+          a.title.localeCompare(b.title)
+      );
+
+    res.json({ query: wanted, results });
+  } catch (error) {
+    next(error);
+  }
+});
+
+export default router;
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/server/index.js">
+  <summary><span class="file-path">recipebox/server/index.js</span><span class="mini">连接 MongoDB，提供 API 与构建产物</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import dotenv from 'dotenv';
+import express from 'express';
+import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import mongoose from 'mongoose';
+import recipeRoutes from './routes/recipes.js';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5001;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/recipebox';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(__dirname, '../client/dist');
+
+app.use(cors());
+app.use(express.json({ limit: '1mb' }));
+app.use('/api/recipes', recipeRoutes);
+
+app.use(express.static(clientDist));
+
+app.get('*', (req, res, next) =&gt; {
+  if (req.path.startsWith('/api/')) return next();
+
+  const indexPath = path.join(clientDist, 'index.html');
+  if (!fs.existsSync(indexPath)) {
+    return res.status(404).send('Client build not found. Run npm run build in the client folder.');
+  }
+
+  res.sendFile(indexPath);
+});
+
+app.use((error, req, res, next) =&gt; {
+  console.error(error);
+  res.status(500).json({ message: 'Server error.' });
+});
+
+mongoose
+  .connect(MONGODB_URI)
+  .then(() =&gt; {
+    app.listen(PORT, () =&gt; {
+      console.log(`RecipeBox API running on http://localhost:${PORT}`);
+    });
+  })
+  .catch((error) =&gt; {
+    console.error('MongoDB connection failed:', error.message);
+    process.exit(1);
+  });
+</code></pre>
+</details>
+<div class="code-group">步骤 6｜React API 层与可复用组件</div>
+<details class="code-file" data-path="recipebox/client/src/api/recipes.js">
+  <summary><span class="file-path">recipebox/client/src/api/recipes.js</span><span class="mini">统一 fetch 封装</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>const BASE = '/api/recipes';
+
+async function request(path, options = {}) {
+  const response = await fetch(`${BASE}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    },
+    ...options
+  });
+
+  if (!response.ok) {
+    let message = 'Request failed.';
+    try {
+      const data = await response.json();
+      message = data.message || message;
+    } catch {
+      message = `Request failed with status ${response.status}.`;
+    }
+    throw new Error(message);
+  }
+
+  return response.status === 204 ? null : response.json();
+}
+
+export const getRecipes = () =&gt; request('');
+export const getRecipe = (id) =&gt; request(`/${id}`);
+export const createRecipe = (payload) =&gt;
+  request('', { method: 'POST', body: JSON.stringify(payload) });
+export const updateRecipe = (id, payload) =&gt;
+  request(`/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+export const deleteRecipe = (id) =&gt; request(`/${id}`, { method: 'DELETE' });
+export const matchRecipes = (ingredients) =&gt;
+  request('/match', { method: 'POST', body: JSON.stringify({ ingredients }) });
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/components/Header.jsx">
+  <summary><span class="file-path">recipebox/client/src/components/Header.jsx</span><span class="mini">页头与导航</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { Link, NavLink } from 'react-router-dom';
+
+export default function Header() {
+  return (
+    &lt;header className="site-header"&gt;
+      &lt;div className="header-inner"&gt;
+        &lt;Link to="/" className="brand"&gt;
+          &lt;span className="brand-mark"&gt;RB&lt;/span&gt;
+          &lt;span&gt;RecipeBox&lt;/span&gt;
+        &lt;/Link&gt;
+        &lt;nav className="header-nav"&gt;
+          &lt;NavLink to="/" end&gt;All Recipes&lt;/NavLink&gt;
+          &lt;NavLink to="/recipes/new"&gt;Add Recipe&lt;/NavLink&gt;
+        &lt;/nav&gt;
+      &lt;/div&gt;
+      &lt;div className="header-subtitle"&gt;
+        Persian, Chinese, and Japanese recipes in one simple collection.
+      &lt;/div&gt;
+    &lt;/header&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/components/TagFilter.jsx">
+  <summary><span class="file-path">recipebox/client/src/components/TagFilter.jsx</span><span class="mini">标签筛选按钮</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>export default function TagFilter({ tags, active, onChange }) {
+  return (
+    &lt;div className="tag-filter" aria-label="Filter recipes by tag"&gt;
+      &lt;button
+        type="button"
+        className={active === 'All' ? 'tag-button active' : 'tag-button'}
+        onClick={() =&gt; onChange('All')}
+      &gt;
+        All
+      &lt;/button&gt;
+      {tags.map((tag) =&gt; (
+        &lt;button
+          type="button"
+          key={tag}
+          className={active === tag ? 'tag-button active' : 'tag-button'}
+          onClick={() =&gt; onChange(tag)}
+        &gt;
+          {tag}
+        &lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/components/PantryMatcher.jsx">
+  <summary><span class="file-path">recipebox/client/src/components/PantryMatcher.jsx</span><span class="mini">Interesting Feature 输入区</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { useState } from 'react';
+
+export default function PantryMatcher({ onSearch, onClear, activeQuery, loading }) {
+  const [value, setValue] = useState('');
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!value.trim()) return;
+    onSearch(value);
+  }
+
+  return (
+    &lt;section className="pantry-panel" aria-labelledby="pantry-title"&gt;
+      &lt;div className="pantry-copy"&gt;
+        &lt;span className="feature-badge"&gt;Interesting Feature&lt;/span&gt;
+        &lt;h2 id="pantry-title"&gt;Cook with what you have&lt;/h2&gt;
+        &lt;p&gt;
+          Enter a few ingredients, separated by commas. RecipeBox ranks every dish by how
+          much of your list it already uses.
+        &lt;/p&gt;
+        {activeQuery &amp;&amp; (
+          &lt;button type="button" className="text-button" onClick={onClear}&gt;
+            Clear pantry results
+          &lt;/button&gt;
+        )}
+      &lt;/div&gt;
+
+      &lt;form className="pantry-form" onSubmit={handleSubmit}&gt;
+        &lt;label htmlFor="pantry-input"&gt;Ingredients on hand&lt;/label&gt;
+        &lt;input
+          id="pantry-input"
+          type="text"
+          value={value}
+          onChange={(event) =&gt; setValue(event.target.value)}
+          placeholder="egg, cheese, tomato"
+          autoComplete="off"
+        /&gt;
+        &lt;button type="submit" className="btn btn-primary" disabled={loading}&gt;
+          {loading ? 'Matching...' : 'Find recipes'}
+        &lt;/button&gt;
+        &lt;span className="form-hint"&gt;Try: chicken, soy sauce, garlic&lt;/span&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/components/RecipeCard.jsx">
+  <summary><span class="file-path">recipebox/client/src/components/RecipeCard.jsx</span><span class="mini">食谱卡片与匹配徽章</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { Link } from 'react-router-dom';
+
+const CUISINES = ['Persian', 'Chinese', 'Japanese'];
+
+export default function RecipeCard({ recipe, match }) {
+  const cuisine = recipe.tags.find((tag) =&gt; CUISINES.includes(tag)) || 'Other';
+  const cuisineClass = `cuisine-${cuisine.toLowerCase()}`;
+
+  return (
+    &lt;article className={`recipe-card ${cuisineClass}`}&gt;
+      &lt;div className="card-top"&gt;
+        &lt;span className="cuisine-label"&gt;{cuisine}&lt;/span&gt;
+        {match &amp;&amp; &lt;span className="match-label"&gt;{match.coverage}% match&lt;/span&gt;}
+      &lt;/div&gt;
+
+      &lt;h3&gt;
+        &lt;Link to={`/recipes/${recipe._id}`}&gt;{recipe.title}&lt;/Link&gt;
+      &lt;/h3&gt;
+
+      &lt;p className="card-meta"&gt;
+        {recipe.ingredients.length} ingredients - {recipe.steps.length} steps
+      &lt;/p&gt;
+
+      &lt;div className="tag-row"&gt;
+        {recipe.tags.slice(0, 4).map((tag) =&gt; (
+          &lt;span className="chip" key={tag}&gt;
+            {tag}
+          &lt;/span&gt;
+        ))}
+      &lt;/div&gt;
+
+      {match &amp;&amp; (
+        &lt;div className="match-detail"&gt;
+          &lt;span&gt;Use: {match.matched.join(', ')}&lt;/span&gt;
+          {match.missing.length &gt; 0 &amp;&amp; &lt;span&gt;Missing: {match.missing.join(', ')}&lt;/span&gt;}
+        &lt;/div&gt;
+      )}
+
+      &lt;Link className="card-link" to={`/recipes/${recipe._id}`}&gt;
+        View recipe
+      &lt;/Link&gt;
+    &lt;/article&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/components/RecipeForm.jsx">
+  <summary><span class="file-path">recipebox/client/src/components/RecipeForm.jsx</span><span class="mini">新增/编辑表单</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { useState } from 'react';
+
+function splitLines(value) {
+  return String(value || '')
+    .split('\n')
+    .map((item) =&gt; item.trim())
+    .filter(Boolean);
+}
+
+function splitComma(value) {
+  return String(value || '')
+    .split(',')
+    .map((item) =&gt; item.trim())
+    .filter(Boolean);
+}
+
+export default function RecipeForm({ initial, onSubmit, submitLabel }) {
+  const [form, setForm] = useState({
+    title: initial?.title || '',
+    ingredients: (initial?.ingredients || []).join('\n'),
+    steps: (initial?.steps || []).join('\n'),
+    tags: (initial?.tags || []).join(', ')
+  });
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  function update(field, value) {
+    setForm((current) =&gt; ({ ...current, [field]: value }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+
+    const payload = {
+      title: form.title.trim(),
+      ingredients: splitLines(form.ingredients),
+      steps: splitLines(form.steps),
+      tags: splitComma(form.tags)
+    };
+
+    if (!payload.title) {
+      setError('Title is required.');
+      return;
+    }
+    if (!payload.ingredients.length) {
+      setError('Add at least one ingredient.');
+      return;
+    }
+    if (!payload.steps.length) {
+      setError('Add at least one step.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await onSubmit(payload);
+    } catch (submitError) {
+      setError(submitError.message);
+      setSaving(false);
+    }
+  }
+
+  return (
+    &lt;form className="recipe-form" onSubmit={handleSubmit}&gt;
+      &lt;div className="field"&gt;
+        &lt;label htmlFor="recipe-title"&gt;Recipe title&lt;/label&gt;
+        &lt;input
+          id="recipe-title"
+          type="text"
+          value={form.title}
+          onChange={(event) =&gt; update('title', event.target.value)}
+          placeholder="Kung Pao Chicken"
+          required
+        /&gt;
+      &lt;/div&gt;
+
+      &lt;div className="field-grid"&gt;
+        &lt;div className="field"&gt;
+          &lt;label htmlFor="recipe-ingredients"&gt;Ingredients&lt;/label&gt;
+          &lt;textarea
+            id="recipe-ingredients"
+            rows="10"
+            value={form.ingredients}
+            onChange={(event) =&gt; update('ingredients', event.target.value)}
+            placeholder={'chicken breast\nsoy sauce\ngarlic'}
+            required
+          /&gt;
+          &lt;span className="form-hint"&gt;One ingredient per line.&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div className="field"&gt;
+          &lt;label htmlFor="recipe-steps"&gt;Steps&lt;/label&gt;
+          &lt;textarea
+            id="recipe-steps"
+            rows="10"
+            value={form.steps}
+            onChange={(event) =&gt; update('steps', event.target.value)}
+            placeholder={'Cut the chicken into cubes.\nSear until browned.'}
+            required
+          /&gt;
+          &lt;span className="form-hint"&gt;One step per line.&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div className="field"&gt;
+        &lt;label htmlFor="recipe-tags"&gt;Tags&lt;/label&gt;
+        &lt;input
+          id="recipe-tags"
+          type="text"
+          value={form.tags}
+          onChange={(event) =&gt; update('tags', event.target.value)}
+          placeholder="Chinese, Main, Spicy"
+        /&gt;
+        &lt;span className="form-hint"&gt;Separate tags with commas.&lt;/span&gt;
+      &lt;/div&gt;
+
+      {error &amp;&amp; &lt;div className="error-box"&gt;{error}&lt;/div&gt;}
+
+      &lt;div className="form-actions"&gt;
+        &lt;button type="submit" className="btn btn-primary" disabled={saving}&gt;
+          {saving ? 'Saving...' : submitLabel}
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  );
+}
+</code></pre>
+</details>
+<div class="code-group">步骤 7｜React Router 与页面</div>
+<details class="code-file" data-path="recipebox/client/src/main.jsx">
+  <summary><span class="file-path">recipebox/client/src/main.jsx</span><span class="mini">React 挂载入口</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App.jsx';
+import './styles.css';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  &lt;React.StrictMode&gt;
+    &lt;BrowserRouter&gt;
+      &lt;App /&gt;
+    &lt;/BrowserRouter&gt;
+  &lt;/React.StrictMode&gt;
+);
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/App.jsx">
+  <summary><span class="file-path">recipebox/client/src/App.jsx</span><span class="mini">路由表</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { Route, Routes } from 'react-router-dom';
+import Header from './components/Header.jsx';
+import RecipesPage from './pages/RecipesPage.jsx';
+import RecipeDetailPage from './pages/RecipeDetailPage.jsx';
+import RecipeFormPage from './pages/RecipeFormPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+
+export default function App() {
+  return (
+    &lt;div className="app"&gt;
+      &lt;Header /&gt;
+      &lt;main className="page-shell"&gt;
+        &lt;Routes&gt;
+          &lt;Route path="/" element={&lt;RecipesPage /&gt;} /&gt;
+          &lt;Route path="/recipes/new" element={&lt;RecipeFormPage /&gt;} /&gt;
+          &lt;Route path="/recipes/:id" element={&lt;RecipeDetailPage /&gt;} /&gt;
+          &lt;Route path="/recipes/:id/edit" element={&lt;RecipeFormPage /&gt;} /&gt;
+          &lt;Route path="*" element={&lt;NotFoundPage /&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/main&gt;
+      &lt;footer className="site-footer"&gt;RecipeBox - Built with React, Express, and MongoDB&lt;/footer&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/pages/RecipesPage.jsx">
+  <summary><span class="file-path">recipebox/client/src/pages/RecipesPage.jsx</span><span class="mini">列表 + 筛选 + Pantry Match</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { useEffect, useMemo, useState } from 'react';
+import { getRecipes, matchRecipes } from '../api/recipes.js';
+import PantryMatcher from '../components/PantryMatcher.jsx';
+import RecipeCard from '../components/RecipeCard.jsx';
+import TagFilter from '../components/TagFilter.jsx';
+
+const CUISINES = ['Persian', 'Chinese', 'Japanese'];
+
+export default function RecipesPage() {
+  const [recipes, setRecipes] = useState([]);
+  const [activeTag, setActiveTag] = useState('All');
+  const [pantry, setPantry] = useState(null);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() =&gt; {
+    let active = true;
+
+    getRecipes()
+      .then((data) =&gt; {
+        if (active) {
+          setRecipes(data);
+          setLoading(false);
+        }
+      })
+      .catch((requestError) =&gt; {
+        if (active) {
+          setError(requestError.message);
+          setLoading(false);
+        }
+      });
+
+    return () =&gt; {
+      active = false;
+    };
+  }, []);
+
+  const tags = useMemo(
+    () =&gt; [...new Set(recipes.flatMap((recipe) =&gt; recipe.tags))].sort((a, b) =&gt; a.localeCompare(b)),
+    [recipes]
+  );
+
+  const cuisineCounts = useMemo(
+    () =&gt;
+      Object.fromEntries(
+        CUISINES.map((cuisine) =&gt; [
+          cuisine,
+          recipes.filter((recipe) =&gt; recipe.tags.includes(cuisine)).length
+        ])
+      ),
+    [recipes]
+  );
+
+  const taggedRecipes = useMemo(
+    () =&gt; (activeTag === 'All' ? recipes : recipes.filter((recipe) =&gt; recipe.tags.includes(activeTag))),
+    [recipes, activeTag]
+  );
+
+  const visibleRecipes = pantry ? pantry.results : taggedRecipes;
+
+  async function handleSearch(value) {
+    setError('');
+    setQuery(value);
+    setLoading(true);
+
+    try {
+      const data = await matchRecipes(value.split(','));
+      setPantry(data);
+    } catch (requestError) {
+      setError(requestError.message);
+      setPantry(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function clearPantry() {
+    setPantry(null);
+    setQuery('');
+  }
+
+  function changeTag(tag) {
+    setActiveTag(tag);
+    setPantry(null);
+    setQuery('');
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;section className="hero"&gt;
+        &lt;div className="hero-copy"&gt;
+          &lt;span className="eyebrow"&gt;A small full-stack cookbook&lt;/span&gt;
+          &lt;h1&gt;Three kitchens, one RecipeBox.&lt;/h1&gt;
+          &lt;p&gt;
+            Browse a focused collection of Persian, Chinese, and Japanese dishes. Save what
+            you cook, filter by tag, and match recipes against the ingredients already in
+            your kitchen.
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div className="hero-stats"&gt;
+          &lt;div&gt;
+            &lt;strong&gt;{recipes.length}&lt;/strong&gt;
+            &lt;span&gt;recipes&lt;/span&gt;
+          &lt;/div&gt;
+          {CUISINES.map((cuisine) =&gt; (
+            &lt;div key={cuisine}&gt;
+              &lt;strong&gt;{cuisineCounts[cuisine]}&lt;/strong&gt;
+              &lt;span&gt;{cuisine}&lt;/span&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;PantryMatcher
+        onSearch={handleSearch}
+        onClear={clearPantry}
+        activeQuery={query}
+        loading={loading}
+      /&gt;
+
+      {error &amp;&amp; &lt;div className="error-box"&gt;{error}&lt;/div&gt;}
+
+      {pantry &amp;&amp; (
+        &lt;div className="result-note"&gt;
+          &lt;span&gt;
+            Pantry search: &lt;strong&gt;{query}&lt;/strong&gt; - {pantry.results.length} matching recipes
+          &lt;/span&gt;
+          &lt;button type="button" className="text-button" onClick={clearPantry}&gt;
+            Show all recipes
+          &lt;/button&gt;
+        &lt;/div&gt;
+      )}
+
+      &lt;section className="library"&gt;
+        &lt;div className="section-heading"&gt;
+          &lt;div&gt;
+            &lt;span className="eyebrow"&gt;The collection&lt;/span&gt;
+            &lt;h2&gt;{pantry ? 'Pantry matches' : 'All recipes'}&lt;/h2&gt;
+          &lt;/div&gt;
+          &lt;span className="count-pill"&gt;{visibleRecipes.length} shown&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;TagFilter tags={tags} active={activeTag} onChange={changeTag} /&gt;
+
+        {loading ? (
+          &lt;div className="loading"&gt;Loading recipes...&lt;/div&gt;
+        ) : visibleRecipes.length ? (
+          &lt;div className="recipe-grid"&gt;
+            {visibleRecipes.map((recipe) =&gt; (
+              &lt;RecipeCard key={recipe._id} recipe={recipe} match={recipe.match} /&gt;
+            ))}
+          &lt;/div&gt;
+        ) : (
+          &lt;div className="empty-box"&gt;No recipes match this view.&lt;/div&gt;
+        )}
+      &lt;/section&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/pages/RecipeDetailPage.jsx">
+  <summary><span class="file-path">recipebox/client/src/pages/RecipeDetailPage.jsx</span><span class="mini">详情 + 删除</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { deleteRecipe, getRecipe } from '../api/recipes.js';
+
+const CUISINES = ['Persian', 'Chinese', 'Japanese'];
+
+export default function RecipeDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [recipe, setRecipe] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() =&gt; {
+    let active = true;
+
+    getRecipe(id)
+      .then((data) =&gt; {
+        if (active) {
+          setRecipe(data);
+          setLoading(false);
+        }
+      })
+      .catch((requestError) =&gt; {
+        if (active) {
+          setError(requestError.message);
+          setLoading(false);
+        }
+      });
+
+    return () =&gt; {
+      active = false;
+    };
+  }, [id]);
+
+  async function handleDelete() {
+    if (!window.confirm('Delete this recipe?')) return;
+
+    try {
+      await deleteRecipe(id);
+      navigate('/');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  if (loading) return &lt;div className="loading"&gt;Loading recipe...&lt;/div&gt;;
+  if (error) return &lt;div className="error-box"&gt;{error}&lt;/div&gt;;
+  if (!recipe) return &lt;div className="empty-box"&gt;Recipe not found.&lt;/div&gt;;
+
+  const cuisine = recipe.tags.find((tag) =&gt; CUISINES.includes(tag)) || 'Other';
+
+  return (
+    &lt;article className={`detail-page cuisine-${cuisine.toLowerCase()}`}&gt;
+      &lt;div className="detail-header"&gt;
+        &lt;Link to="/" className="back-link"&gt;
+          Back to all recipes
+        &lt;/Link&gt;
+        &lt;span className="cuisine-label"&gt;{cuisine}&lt;/span&gt;
+        &lt;h1&gt;{recipe.title}&lt;/h1&gt;
+        &lt;div className="tag-row"&gt;
+          {recipe.tags.map((tag) =&gt; (
+            &lt;span className="chip" key={tag}&gt;
+              {tag}
+            &lt;/span&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;p className="detail-meta"&gt;
+          {recipe.ingredients.length} ingredients - {recipe.steps.length} steps
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div className="detail-actions"&gt;
+        &lt;Link className="btn btn-light" to={`/recipes/${recipe._id}/edit`}&gt;
+          Edit recipe
+        &lt;/Link&gt;
+        &lt;button type="button" className="btn btn-danger" onClick={handleDelete}&gt;
+          Delete recipe
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;div className="detail-grid"&gt;
+        &lt;section className="detail-card"&gt;
+          &lt;h2&gt;Ingredients&lt;/h2&gt;
+          &lt;ul className="ingredient-list"&gt;
+            {recipe.ingredients.map((ingredient, index) =&gt; (
+              &lt;li key={`${ingredient}-${index}`}&gt;{ingredient}&lt;/li&gt;
+            ))}
+          &lt;/ul&gt;
+        &lt;/section&gt;
+
+        &lt;section className="detail-card"&gt;
+          &lt;h2&gt;Method&lt;/h2&gt;
+          &lt;ol className="step-list"&gt;
+            {recipe.steps.map((step, index) =&gt; (
+              &lt;li key={`${step}-${index}`}&gt;{step}&lt;/li&gt;
+            ))}
+          &lt;/ol&gt;
+        &lt;/section&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/pages/RecipeFormPage.jsx">
+  <summary><span class="file-path">recipebox/client/src/pages/RecipeFormPage.jsx</span><span class="mini">新增/编辑入口</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { createRecipe, getRecipe, updateRecipe } from '../api/recipes.js';
+import RecipeForm from '../components/RecipeForm.jsx';
+
+export default function RecipeFormPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEdit = Boolean(id);
+  const [initial, setInitial] = useState(null);
+  const [loading, setLoading] = useState(isEdit);
+  const [error, setError] = useState('');
+
+  useEffect(() =&gt; {
+    if (!isEdit) return undefined;
+
+    let active = true;
+    getRecipe(id)
+      .then((data) =&gt; {
+        if (active) {
+          setInitial(data);
+          setLoading(false);
+        }
+      })
+      .catch((requestError) =&gt; {
+        if (active) {
+          setError(requestError.message);
+          setLoading(false);
+        }
+      });
+
+    return () =&gt; {
+      active = false;
+    };
+  }, [id, isEdit]);
+
+  async function handleSubmit(payload) {
+    if (isEdit) {
+      await updateRecipe(id, payload);
+      navigate(`/recipes/${id}`);
+      return;
+    }
+
+    const created = await createRecipe(payload);
+    navigate(`/recipes/${created._id}`);
+  }
+
+  if (loading) return &lt;div className="loading"&gt;Loading recipe...&lt;/div&gt;;
+  if (error) return &lt;div className="error-box"&gt;{error}&lt;/div&gt;;
+
+  return (
+    &lt;section className="form-page"&gt;
+      &lt;span className="eyebrow"&gt;{isEdit ? 'Edit the collection' : 'Grow the collection'}&lt;/span&gt;
+      &lt;h1&gt;{isEdit ? 'Edit recipe' : 'Add a new recipe'}&lt;/h1&gt;
+      &lt;p className="form-intro"&gt;
+        Keep the data simple: one title, plain text ingredients, plain text steps, and a few
+        tags. No image upload is needed.
+      &lt;/p&gt;
+      &lt;RecipeForm
+        initial={initial}
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Save changes' : 'Create recipe'}
+      /&gt;
+    &lt;/section&gt;
+  );
+}
+</code></pre>
+</details>
+<details class="code-file" data-path="recipebox/client/src/pages/NotFoundPage.jsx">
+  <summary><span class="file-path">recipebox/client/src/pages/NotFoundPage.jsx</span><span class="mini">404 页面</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import { Link } from 'react-router-dom';
+
+export default function NotFoundPage() {
+  return (
+    &lt;section className="empty-box not-found"&gt;
+      &lt;h1&gt;Page not found&lt;/h1&gt;
+      &lt;p&gt;This page is not in the RecipeBox.&lt;/p&gt;
+      &lt;Link className="btn btn-primary" to="/"&gt;
+        Back to recipes
+      &lt;/Link&gt;
+    &lt;/section&gt;
+  );
+}
+</code></pre>
+</details>
+<div class="code-group">步骤 8｜样式</div>
+<details class="code-file" data-path="recipebox/client/src/styles.css">
+  <summary><span class="file-path">recipebox/client/src/styles.css</span><span class="mini">响应式卡片、菜系配色、表单样式</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>:root {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --line: #e8e1d8;
+  --bg: #fbf8f4;
+  --card: #ffffff;
+  --brand: #b4472f;
+  --brand-dark: #8b3323;
+  --persian: #7750a6;
+  --chinese: #c0392b;
+  --japanese: #2f7d70;
+  --ok: #1f7a56;
+  --shadow: 0 14px 38px rgba(45, 32, 24, 0.08);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  background: linear-gradient(125deg, #3b241d 0%, #7a3326 52%, #b4472f 100%);
+  color: #fff;
+  padding: 28px 22px 30px;
+}
+
+.header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.header-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.header-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f7e7df;
+}
+
+.header-nav a:hover,
+.header-nav a.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.header-subtitle {
+  max-width: 1180px;
+  margin: 14px auto 0;
+  color: #f0d8ce;
+  font-size: 14px;
+}
+
+.page-shell {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 22px 64px;
+  flex: 1;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.8fr);
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.hero h1,
+.form-page h1,
+.detail-header h1,
+.not-found h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -1px;
+  margin: 0 0 12px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 720px;
+  margin: 0;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hero-stats div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.hero-stats div:first-child {
+  grid-column: span 2;
+  background: #2f241f;
+  color: #fff;
+  border-color: #2f241f;
+}
+
+.hero-stats strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.hero-stats span {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.hero-stats div:first-child span {
+  color: #d9c8bf;
+}
+
+.pantry-panel {
+  background: linear-gradient(135deg, #fffdf9 0%, #f4eadf 100%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 24px;
+  align-items: center;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.feature-badge {
+  display: inline-block;
+  background: #e6f2eb;
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pantry-copy h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.pantry-copy p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 640px;
+}
+
+.pantry-form {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.pantry-form label,
+.field label {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pantry-form input,
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid #d9d2c9;
+  border-radius: 11px;
+  padding: 11px 13px;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+}
+
+.pantry-form input:focus,
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(180, 71, 47, 0.12);
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.form-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-light {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: #fff1ef;
+  border-color: #f1c8c1;
+  color: #9c2f20;
+}
+
+.text-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--brand);
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.result-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  color: #245c45;
+  border-radius: 13px;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+  font-size: 14px;
+}
+
+.library {
+  margin-top: 10px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.count-pill {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tag-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.tag-button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tag-button:hover,
+.tag-button.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.recipe-card {
+  --accent: var(--brand);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  min-height: 230px;
+}
+
+.cuisine-persian {
+  --accent: var(--persian);
+}
+
+.cuisine-chinese {
+  --accent: var(--chinese);
+}
+
+.cuisine-japanese {
+  --accent: var(--japanese);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cuisine-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #f3eee7;
+  color: #6b5748;
+}
+
+.cuisine-persian .cuisine-label {
+  background: #f1eafb;
+  color: #66438d;
+}
+
+.cuisine-chinese .cuisine-label {
+  background: #fae9e6;
+  color: #9d3024;
+}
+
+.cuisine-japanese .cuisine-label {
+  background: #e5f2ee;
+  color: #246356;
+}
+
+.match-label {
+  background: #e7f4ed;
+  color: var(--ok);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.recipe-card h3 {
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+
+.recipe-card h3 a:hover {
+  color: var(--brand);
+}
+
+.card-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  background: #f6f2ec;
+  border: 1px solid #e9e1d7;
+  color: #6d5c4f;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.match-detail {
+  display: grid;
+  gap: 3px;
+  background: #f4f9f6;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 11px;
+  color: #3f6c58;
+  margin-bottom: 12px;
+}
+
+.card-link {
+  margin-top: auto;
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.loading,
+.error-box,
+.empty-box {
+  border-radius: 14px;
+  padding: 18px;
+  margin: 18px 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.error-box {
+  background: #fff1ef;
+  border-color: #f1c8c1;
+  color: #9c2f20;
+}
+
+.empty-box {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.detail-page {
+  --accent: var(--brand);
+}
+
+.detail-header {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--accent);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.detail-meta {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 16px;
+}
+
+.detail-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+.detail-card h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.ingredient-list,
+.step-list {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.ingredient-list li,
+.step-list li {
+  margin-bottom: 10px;
+}
+
+.step-list li::marker {
+  color: var(--brand);
+  font-weight: 800;
+}
+
+.form-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.form-intro {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.recipe-form {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 18px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.not-found {
+  margin-top: 50px;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .pantry-panel,
+  .detail-grid,
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-stats div:first-child {
+    grid-column: span 2;
+  }
+
+  .header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-shell {
+    padding: 24px 14px 50px;
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-stats div:first-child {
+    grid-column: span 1;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</code></pre>
+</details>
+<div class="code-group">步骤 9｜验证脚本：保存为 verify-api.py 后运行 python3 verify-api.py</div>
+<details class="code-file" data-path="__virtual__/verify-api.py">
+  <summary><span class="file-path">verify-api.py（可选验证脚本）</span><span class="mini">不在项目目录中，可直接复制到本地运行</span></summary>
+  <div class="code-toolbar"><button type="button" class="copy-btn">Copy</button></div>
+  <pre><code>import json
+import urllib.request
+
+BASE = "http://localhost:5001/api/recipes"
+
+
+def request(path, method="GET", body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        BASE + path,
+        data=data,
+        method=method,
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req) as response:
+        return response.status, json.load(response)
+
+
+status, all_recipes = request("")
+print("GET all:", status, "count:", len(all_recipes))
+
+status, persian = request("?tag=Persian")
+print("GET tag=Persian:", status, "count:", len(persian))
+
+status, matched = request("/match", "POST", {"ingredients": ["egg", "cheese"]})
+top = matched["results"][0] if matched["results"] else None
+print("POST match egg,cheese:", status, "results:", len(matched["results"]))
+print("  top:", top["title"] if top else "none")
+
+payload = {
+    "title": "Demo Dish",
+    "ingredients": ["egg", "rice"],
+    "steps": ["Cook the rice."],
+    "tags": ["Chinese", "Test"],
+}
+status, created = request("", "POST", payload)
+print("POST create:", status, created["title"])
+
+status, deleted = request("/" + created["_id"], "DELETE")
+print("DELETE:", status, deleted["message"])
+</code></pre>
+</details>
+</div>
 </section>
 
 <section id="checks">
@@ -687,5 +2974,20 @@ npm start          <span class="y"># http://localhost:5001</span></pre>
 </main>
 
 <footer>CSIS 3380 Final Project · 选题与 Module 参考分析 · 本页为本地静态页面，无外部依赖</footer>
+<script>
+document.querySelectorAll('.copy-btn').forEach(function (button) {
+  button.addEventListener('click', async function () {
+    var box = button.closest('.code-file');
+    var text = box.querySelector('code').innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch (error) {
+      button.textContent = 'Copy failed';
+    }
+    setTimeout(function () { button.textContent = 'Copy'; }, 1600);
+  });
+});
+</script>
 </body>
 </html>
