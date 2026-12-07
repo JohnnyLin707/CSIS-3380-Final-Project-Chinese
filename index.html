@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSIS 3380 Final Project 选题与 Module 参考分析</title>
+<style>
+  :root{
+    --ink:#172033; --muted:#5b6577; --line:#dfe5ef; --bg:#f6f8fc;
+    --card:#fff; --brand:#3457d5; --brand2:#0f9d8a; --warn:#b26a00;
+    --danger:#b4233b; --ok:#1a7f5a; --shadow:0 8px 28px rgba(23,32,51,.08);
+    --mono:"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{background:linear-gradient(135deg,#16224a 0%,#2648a8 58%,#0f8f83 100%);color:#fff;padding:52px 22px 42px;position:relative;overflow:hidden}
+  header:after{content:"";position:absolute;right:-80px;top:-90px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .wrap{max-width:1180px;margin:0 auto}
+  header .wrap{position:relative;z-index:1}
+  h1{font-size:clamp(28px,4.2vw,46px);line-height:1.2;margin:0 0 12px;letter-spacing:-.5px}
+  header p{max-width:820px;margin:0;color:#dbe6ff;font-size:17px}
+  .meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+  .meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:6px 12px;border-radius:999px;font-size:13px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 22px}
+  nav a{white-space:nowrap;padding:7px 13px;border-radius:9px;color:#39445a;font-size:14px;font-weight:600}
+  nav a:hover{background:#eef2ff;text-decoration:none;color:var(--brand)}
+  main{padding:34px 22px 70px}
+  section{margin:0 0 42px;scroll-margin-top:72px}
+  h2{font-size:26px;margin:0 0 6px;letter-spacing:-.3px}
+  h2 .num{color:var(--brand);font-family:var(--mono);font-size:.72em;margin-right:8px}
+  h3{font-size:18px;margin:0 0 10px}
+  .lead{color:var(--muted);margin:0 0 20px;max-width:900px}
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .card h3{display:flex;align-items:center;gap:9px}
+  .card p{margin:8px 0 0;color:#3d475c}
+  .badge{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.4px;padding:3px 9px;border-radius:7px;vertical-align:middle}
+  .b-no{background:#fff0f2;color:var(--danger)} .b-yes{background:#eaf8f1;color:var(--ok)}
+  .b-mid{background:#fff5e5;color:var(--warn)} .b-info{background:#edf2ff;color:var(--brand)}
+  .quote{border-left:4px solid var(--brand);background:#f3f6ff;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;color:#2b3752;font-size:14px}
+  .quote cite{display:block;color:var(--muted);font-style:normal;font-size:12px;margin-top:5px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+  th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f4fb;color:#2a3550;font-size:13px;letter-spacing:.2px}
+  tr:last-child td{border-bottom:none}
+  td code, p code, li code{font-family:var(--mono);font-size:.92em;background:#edf1f8;padding:2px 6px;border-radius:5px;color:#24408f}
+  .tier{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+  .tier .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .t1 .dot{background:#1a7f5a}.t2 .dot{background:#3457d5}.t3 .dot{background:#b26a00}.t4 .dot{background:#9aa5b8}
+  .folder{font-family:var(--mono);font-size:12.5px;color:#3a4a6a;word-break:break-word}
+  .folder a{display:inline-block;margin:2px 0}
+  .mini{font-size:12px;color:var(--muted)}
+  ul.clean{margin:8px 0 0;padding-left:20px}
+  ul.clean li{margin:5px 0}
+  .callout{background:#fff8e9;border:1px solid #f0d9a8;border-radius:14px;padding:16px 18px;margin:18px 0;color:#5c4519}
+  .callout strong{color:#7a4d00}
+  .callout.red{background:#fff1f3;border-color:#f3c4cc;color:#65202c}
+  .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .topic{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px 18px}
+  .topic h4{margin:0 0 7px;font-size:16px;display:flex;align-items:center;gap:9px}
+  .topic h4 span{display:inline-flex;width:25px;height:25px;border-radius:8px;background:#edf2ff;color:var(--brand);align-items:center;justify-content:center;font-family:var(--mono);font-size:12px}
+  .topic p{margin:4px 0;font-size:13.5px;color:#4a556b}
+  .topic .stretch{color:var(--ok);font-size:12.5px;margin-top:7px}
+  #deepdive{scroll-margin-top:72px}
+  .deep-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:30px 0 8px}
+  .deep-head h3{margin:0}
+  .quicknav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}
+  .quicknav a{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
+  .compare{overflow-x:auto}
+  details.deep{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;box-shadow:var(--shadow);overflow:hidden}
+  details.deep summary{cursor:pointer;list-style:none;padding:15px 18px;display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-weight:700}
+  details.deep summary::-webkit-details-marker{display:none}
+  details.deep summary:before{content:"+";width:22px;height:22px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--mono);flex:none}
+  details.deep[open] summary:before{content:"−"}
+  details.deep summary:hover{background:#f7f9fe}
+  .deep-body{padding:2px 18px 17px;border-top:1px solid var(--line)}
+  .deep-body dl{display:grid;grid-template-columns:112px 1fr;gap:7px 14px;margin:14px 0 0}
+  .deep-body dt{color:var(--brand);font-weight:700;font-size:13px}
+  .deep-body dd{margin:0;color:#3d475c;font-size:13.5px}
+  .tag{font-size:11px;padding:2px 9px;border-radius:999px;background:#edf2ff;color:var(--brand);font-weight:700}
+  .tag.easy{background:#eaf8f1;color:var(--ok)} .tag.mid{background:#fff5e5;color:var(--warn)} .tag.hard{background:#fff0f2;color:var(--danger)}
+  pre{background:#131c2f;color:#dce7ff;border-radius:12px;padding:15px 17px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6}
+  pre .k{color:#6a9955} pre .b{color:#569cd6} pre .y{color:#dcdcaa}
+  .steps{counter-reset:s;display:grid;gap:12px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 18px 16px 58px;position:relative}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .step h3{margin:0 0 4px;font-size:16px}
+  .step p{margin:0;color:#4a556b;font-size:14px}
+  .checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 22px}
+  .checklist label{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:14px;display:flex;gap:9px;align-items:flex-start}
+  .checklist input{margin-top:5px;accent-color:var(--brand)}
+  .src{font-size:13.5px}
+  .src li{margin:9px 0}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:0 22px 42px}
+  @media(max-width:900px){.g3,.g2,.topics,.checklist{grid-template-columns:1fr}}
+  @media print{nav{display:none}header{padding:28px 0}main{padding:18px 0}body{background:#fff}.card,table,.topic,.step{box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>CSIS 3380 Final Project<br>选题范围与 Module 参考分析</h1>
+    <p>基于 <strong>CSIS 3380 Project Description V3.pdf</strong> 与 <strong>final-project-guideline.pdf</strong> 的逐页内容，并结合课程目录中 Module 1–10 的实际文件夹结构整理。</p>
+    <div class="meta">
+      <span>项目占最终成绩 10%</span><span>2–3 人一组</span><span>React + Express + MongoDB</span><span>整理于 2026-12-06</span>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="页内导航">
+  <div class="wrap">
+    <a href="#verdict">一句话结论</a>
+    <a href="#requirements">PDF 硬性要求</a>
+    <a href="#modules">Module 参考地图</a>
+    <a href="#topics">可选主题</a>
+    <a href="#deepdive">主题详细拆分</a>
+    <a href="#plan">落地路线</a>
+    <a href="#recipebox-build">RecipeBox 建立过程</a>
+    <a href="#checks">提交清单</a>
+    <a href="#sources">PDF 出处</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="verdict">
+  <h2><span class="num">01</span>一句话结论</h2>
+  <p class="lead">先把三个问题直接回答清楚，后面再给依据。</p>
+  <div class="grid g3">
+    <div class="card">
+      <h3>老师有固定选题范围吗？ <span class="badge b-no">不是固定题目</span></h3>
+      <p><strong>有“范围”，没有“唯一固定题目”。</strong> V3 给出两条路：A 老师提供的方向示例；B 学生自拟但必须经老师批准。Guideline 又给出 10 个建议题目，但明确说可以提类似规模的自己的题目。</p>
+      <div class="quote">“Pick one of the ideas below, or propose your own with a similar scope.”<cite>final-project-guideline.pdf, p.3</cite></div>
+    </div>
+    <div class="card">
+      <h3>学生能选哪些主题？ <span class="badge b-yes">范围很宽</span></h3>
+      <p>可选：老师示例方向（资源管理、音乐播放器、社区看板、利基市场）、Guideline 的 10 个现成题目，或自拟同规模题目。<strong>但必须能用 React + Express + MongoDB 做成小型 CRUD 应用。</strong></p>
+      <div class="quote">“Option B: Student-Proposed Topic (Requires instructor approval to ensure original work and proper scoping).”<cite>Project Description V3.pdf, p.1</cite></div>
+    </div>
+    <div class="card">
+      <h3>参考哪些 Module？ <span class="badge b-info">主干 4 个</span></h3>
+      <p><strong>必看：</strong>Module 10、8、6、7。<strong>补基础：</strong>Module 5、4、3、2。<strong>谨慎：</strong>Module 9 登录认证，PDF 明确不要求，除非你的题目真的需要。</p>
+      <div class="quote">“Build the smallest thing that exercises every concept. Then stop.”<cite>final-project-guideline.pdf, p.1</cite></div>
+    </div>
+  </div>
+</section>
+
+<section id="requirements">
+  <h2><span class="num">02</span>两份 PDF 的硬性要求速览</h2>
+  <p class="lead">选题不是只看“想做什么”，还要看能不能落到下面这张表上。</p>
+  <table>
+    <thead><tr><th style="width:20%">项目</th><th>要求</th><th style="width:30%">对应 PDF 位置</th></tr></thead>
+    <tbody>
+      <tr><td><strong>技术栈</strong></td><td>前端 React（函数组件 / state / hooks / React Router），后端 Express REST API，数据库 MongoDB。必须前端 → 后端 → 数据库 → 前端整条链路打通。</td><td>Guideline p.1；V3 p.1</td></tr>
+      <tr><td><strong>数据</strong></td><td>一个主 collection 就够，两个也算多；字段要小。</td><td>Guideline p.1–2</td></tr>
+      <tr><td><strong>后端</strong></td><td>至少 4 条路由，覆盖 Create / Read / Update / Delete。</td><td>Guideline p.2</td></tr>
+      <tr><td><strong>前端</strong></td><td>React Router 至少 2–3 个可导航视图；至少 1 个有状态组件，并真正使用 <code>useEffect</code>。</td><td>Guideline p.1–2</td></tr>
+      <tr><td><strong>数据流</strong></td><td>前端从自己的后端读取和写入，不能把假数据硬编码在前端。</td><td>Guideline p.2</td></tr>
+      <tr><td><strong>Interesting Feature</strong></td><td>标准 CRUD 之外，必须研究并实现 1 个额外功能：外部 API、独特的数据可视化或专门工具；必须在 proposal 里写清楚。</td><td>V3 p.1–2</td></tr>
+      <tr><td><strong>明确不要求</strong></td><td>登录认证 / 密码、支付、实时 WebSocket / 聊天、线上部署、复杂样式动画 / 组件库、图片文件上传。加了不加分，只是增加风险。</td><td>Guideline p.2</td></tr>
+      <tr><td><strong>交付物</strong></td><td>源码（zip 或 Git 仓库链接）+ README。README 要写应用说明、运行步骤、API 路由列表、遇到的难点/有趣点；可选 2–3 张截图。</td><td>Guideline p.2–3</td></tr>
+      <tr><td><strong>Git</strong></td><td>必须使用 Git，commit history 要反映组员贡献。</td><td>V3 p.1</td></tr>
+      <tr><td><strong>现场演示</strong></td><td>演示时老师可能现场要求改 UI 或 API 逻辑，用来验证代码是自己写的、真的懂。改不出来会显著影响 demo 分数。</td><td>V3 p.1–2</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>评分权重（V3 p.2）：</strong>全栈实现 30% · Interesting Feature 20% · 极简与设计 20% · 现场演示与改码 30%。
+    Interesting Feature 四档：20% 研究充分且有挑战并完美集成 / 10% 可用但用标准配置 / 5% 有 bug 或价值有限 / 0% 只有课堂 CRUD。
+  </div>
+
+  <div class="callout red">
+    <strong>学术诚信红线：</strong>V3 明确写“Code must be original. Copying existing projects is prohibited.” 下面 Module 里的 checkpoint/final 项目只能当<strong>结构、模式、思路参考</strong>，不要整份复制。现场还要能改代码，所以必须真理解。
+  </div>
+</section>
+
+<section id="modules">
+  <h2><span class="num">03</span>Module 文件夹参考地图</h2>
+  <p class="lead">下面路径都相对于本文件所在目录的上一级（课程根目录）。点击文件夹名可直接打开对应 Module。</p>
+
+  <div class="grid g2">
+    <div class="card tier t1">
+      <div class="tier"><span class="dot"></span><strong>Tier 1 · 主干必看</strong></div>
+      <h3><a href="../Module%2010%20Implementing%20A%20MERN%20App/">Module 10 — Implementing A MERN App</a></h3>
+      <p><strong>作用：</strong>整学期最接近 Final Project 的端到端模板：client + book-api、Vite、checkpoints 从 API 到 CRUD 到 filter。</p>
+      <ul class="clean">
+        <li><span class="folder">checkpoints/step-04-api → step-10-filter</span>：看前后端怎么逐步接起来</li>
+        <li><span class="folder">MERN Example Step-by-Step- Vite/</span>：看 <code>backend/</code> + <code>myapp/src/</code> 结构</li>
+        <li><span class="folder">book-store-starter/</span>：看 <code>models/</code>、<code>routes/</code> 和 React 入口</li>
+        <li><span class="folder">ToDo MERN-TUTORIAL.pdf</span>、<span class="folder">Wire-It-Up-MERN-Integration-Tutorial.pdf</span></li>
+      </ul>
+      <p class="mini">注意：里面的 Vercel 部署文档对应 Guideline 的“不要求部署”，时间紧可跳过。</p>
+    </div>
+
+    <div class="card tier t1">
+      <div class="tier"><span class="dot"></span><strong>Tier 1 · 主干必看</strong></div>
+      <h3><a href="../Module%208%20Serving%20MongoDB%20using%20REST%20API/">Module 8 — Serving MongoDB using REST API</a></h3>
+      <p><strong>作用：</strong>后端 4 条 CRUD 路由、Mongoose schema/model、连接 MongoDB 的直接参考。</p>
+      <ul class="clean">
+        <li><span class="folder">book-store-api-checkpoints/</span>：step-05 connect → step-13 modules / final</li>
+        <li><span class="folder">book-store-api/</span>：最简 <code>server.js</code> + <code>package.json</code></li>
+        <li><span class="folder">MongoDB-and-Mongoose-Step-by-Step.pdf</span></li>
+        <li><span class="folder">Build-a-REST-API-with-Express.pdf</span>、<span class="folder">rest-api-tutorial.html</span></li>
+      </ul>
+      <p class="mini">选题里的“数组字段 / 状态筛选 / 查询参数”，大多能在这里找到对应写法。</p>
+    </div>
+
+    <div class="card tier t1">
+      <div class="tier"><span class="dot"></span><strong>Tier 1 · 主干必看</strong></div>
+      <h3><a href="../Module%206%20-%20React%20JS%20Hooks/">Module 6 — React JS Hooks</a></h3>
+      <p><strong>作用：</strong>Guideline 明确要求 <code>useState</code> 和 <code>useEffect</code>；这里是最完整的练习集。</p>
+      <ul class="clean">
+        <li><span class="folder">Movie-Night-Part-3-Hooks-Tutorial/</span>：表单、fetch、cleanup、useMemo、useContext</li>
+        <li><span class="folder">useState-tutorial.pdf</span>、<span class="folder">useEffect-tutorial.pdf</span>、<span class="folder">useEffect-dependencies/</span></li>
+        <li><span class="folder">crypto-tracker.html</span>：非常适合作为“外部 API 型 Interesting Feature”的参考</li>
+        <li><span class="folder">Create React Apps with Vite JS.pdf</span></li>
+      </ul>
+    </div>
+
+    <div class="card tier t1">
+      <div class="tier"><span class="dot"></span><strong>Tier 1 · 主干必看</strong></div>
+      <h3><a href="../Module%207%20-%20React%20Router%2C%20React%20Deployment/">Module 7 — React Router / Deployment</a> · <a href="../Module%207%20React%20Router/">Module 7 React Router</a></h3>
+      <p><strong>作用：</strong>满足“2–3 个视图”和 <code>/items/:id</code> 这类详情页路由。</p>
+      <ul class="clean">
+        <li><span class="folder">React Router-V6/</span>：从声明路由到嵌套、重定向、404</li>
+        <li><span class="folder">React Router 2 - S25/</span>：Vite 项目里的 step1–step3</li>
+        <li><span class="folder">Movie-Night-Part-4-Routing-Tutorial.pdf</span>、<span class="folder">React-Router-Step-by-Step.pdf</span></li>
+      </ul>
+      <p class="mini">同模块的部署 PDF 可先看概念，但 Guideline 说本地运行即可，不算加分项。</p>
+    </div>
+  </div>
+
+  <table style="margin-top:18px">
+    <thead><tr><th style="width:22%">优先级</th><th style="width:25%">文件夹</th><th>为什么参考 / 具体看什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge b-info">Tier 2 · 补基础</span></td>
+        <td><a href="../Module%205%20-%20Stateful%20React%20Components/">Module 5 - Stateful React Components</a><br><span class="mini">另有一个旧的 <span class="folder">Module 5</span> 文件夹，优先看带完整标题的这个</span></td>
+        <td>状态、事件、state lifting、class 组件到 hooks 的过渡。<span class="folder">MovieNightPart2codeReza/checkpoints/</span> 和 <span class="folder">CounterAppWithReact-.../</span> 很适合补“为什么需要 useState”。</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-info">Tier 2 · 补基础</span></td>
+        <td><a href="../Module%204/">Module 4</a></td>
+        <td>函数组件、JSX、props、map/keys、条件渲染、组件组合。<span class="folder">code/checkpoints/step-03-jsx → step-15-fragments-final</span>、<span class="folder">Cafe-Menu-Exercise-Lab/</span>、<span class="folder">Basic React.pdf</span>。UI 写不顺时回来看。</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-info">Tier 2 · 补基础</span></td>
+        <td><a href="../Module%203/">Module 3</a></td>
+        <td>前端如何 fetch 后端、Promise / async-await、Express middleware、把代码推到 GitHub。<span class="folder">Fetch files/</span>、<span class="folder">Public-API-Demo-JINRAN-300395016/</span>、<span class="folder">MiddleWare/</span>、<span class="folder">Getting_Your_Code_onto_GitHub.pdf</span>。 Git 是硬性要求，所以这份不能漏。</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-info">Tier 2 · 补基础</span></td>
+        <td><a href="../Module%202/">Module 2</a></td>
+        <td>Express 最小服务器、路由、body parser、静态文件。<span class="folder">express-intro/</span>、<span class="folder">Node ExpressJS Files/ExpressJS Files/</span>、<span class="folder">Building_a_Web_Server_with_Express.pdf</span>。<strong>Pug / SSR 部分不必用于 Final Project</strong>，因为前端要求是 React。</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-mid">Tier 3 · 按需</span></td>
+        <td><a href="../Module%201%20-%20Introduction%20to%20Web%20Applications/">Module 1</a></td>
+        <td>JS / Node 基础复习：<span class="folder">Javascript Refresher.pdf</span>、<span class="folder">2- Using NodeJS.pdf</span>、<span class="folder">lab1cn.js</span>。只在基础不牢时查，不要在这里花太多时间。</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-no">Tier 4 · 默认跳过</span></td>
+        <td><a href="../Module%209%20Authentication%20Authorization/">Module 9 — Authentication Authorization</a></td>
+        <td>Guideline p.2 把登录/密码列为明确不要求；即使题目真的需要，也要求 keep it trivial。<span class="folder">lost-and-found-mern-checkpoints/</span> 体量偏大，做 Final Project 时先别碰。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="topics">
+  <h2><span class="num">04</span>学生可以选择哪些主题？</h2>
+  <p class="lead">答案分三层：老师示例方向、Guideline 的 10 个建议题目、自拟同规模题目。三者都必须落回 React + Express + MongoDB + CRUD + Interesting Feature。</p>
+
+  <h3>A. V3 里的老师提供方向（只是 e.g. 示例，不是封闭清单）</h3>
+  <div class="grid g3">
+    <div class="card"><h3>Resource Management</h3><p>资源管理：设备、场地、书籍、库存等都可以。</p></div>
+    <div class="card"><h3>Music Player</h3><p>音乐播放器：曲目 collection + 播放列表 / 收藏状态。</p></div>
+    <div class="card"><h3>Community Dashboard</h3><p>社区看板：公告、活动、报名/状态统计。</p></div>
+    <div class="card"><h3>Niche Marketplace</h3><p>利基市场：小众商品/服务列表、详情、上架下架。</p></div>
+  </div>
+
+  <h3 style="margin-top:26px">B. Guideline 的 10 个建议题目（每个都可直接使用）</h3>
+  <div class="topics">
+    <div class="topic"><h4><span>1</span>Personal To-Do / Task Manager</h4><p><strong>数据：</strong><code>tasks { title, done, priority, createdAt }</code></p><p><strong>视图：</strong>全部任务 / 新增编辑 / 可选已完成页。<strong>概念：</strong>表单 state、useEffect 加载、完整 CRUD。</p><p class="stretch">Stretch：按优先级或截止日期排序。</p></div>
+    <div class="topic"><h4><span>2</span>Recipe Box</h4><p><strong>数据：</strong><code>recipes { title, ingredients[], steps[], tags[] }</code></p><p><strong>视图：</strong>列表 / 详情 <code>/recipes/:id</code> / 新增编辑。<strong>概念：</strong>路由参数、MongoDB 文档里的数组。</p><p class="stretch">Stretch：按 tag 筛选。</p></div>
+    <div class="topic"><h4><span>3</span>Book Reading Tracker</h4><p><strong>数据：</strong><code>books { title, author, status, rating, notes }</code>，status 为 to-read / reading / finished。</p><p><strong>视图：</strong>可按状态筛选的书架 / 新增编辑。<strong>概念：</strong><code>find({ status })</code>、受控 select。</p><p class="stretch">Stretch：首页显示 currently reading 摘要。</p></div>
+    <div class="topic"><h4><span>4</span>Expense / Budget Tracker</h4><p><strong>数据：</strong><code>transactions { description, amount, type, category, date }</code>，type 为 income / expense。</p><p><strong>视图：</strong>流水 + 余额 / 新增。<strong>概念：</strong>在 React 里由数据算出余额，不要把总数存 DB。</p><p class="stretch">Stretch：按 category 分组统计。</p></div>
+    <div class="topic"><h4><span>5</span>Markdown Notes App</h4><p><strong>数据：</strong><code>notes { title, body, updatedAt }</code></p><p><strong>视图：</strong>笔记列表 / 编辑器 <code>/notes/:id</code>。<strong>概念：</strong>受控 textarea、按 id 加载单条。</p><p class="stretch">Stretch：用小库把 body 渲染成 Markdown。</p></div>
+    <div class="topic"><h4><span>6</span>Movie / Show Watchlist</h4><p><strong>数据：</strong><code>titles { name, genre, watched, rating }</code></p><p><strong>视图：</strong>待看/已看切换 / 新增。<strong>概念：</strong>布尔切换、前端或 query param 过滤。</p><p class="stretch">Stretch：单独的 <code>/watched</code> 服务端筛选路由。</p></div>
+    <div class="topic"><h4><span>7</span>Mini Blog</h4><p><strong>数据：</strong><code>posts { title, body, createdAt }</code></p><p><strong>视图：</strong>文章列表 / 单篇 <code>/posts/:id</code> / 新增编辑。<strong>概念：</strong>路由参数是重点、按时间排序。</p><p class="stretch">Stretch：最新在前 + 列表摘要。</p></div>
+    <div class="topic"><h4><span>8</span>Habit Tracker</h4><p><strong>数据：</strong><code>habits { name, completedDates: [String] }</code>，日期用 <code>YYYY-MM-DD</code>。</p><p><strong>视图：</strong>今日打卡列表 / 新增。<strong>概念：</strong>更新文档里的数组、React 计算“今天是否完成”。</p><p class="stretch">Stretch：简单连续打卡 streak。</p></div>
+    <div class="topic"><h4><span>9</span>Contact Book</h4><p><strong>数据：</strong><code>contacts { name, email, phone, group }</code></p><p><strong>视图：</strong>可搜索列表 / 新增编辑。<strong>概念：</strong>受控输入过滤，前端过滤或 MongoDB regex 查询。</p><p class="stretch">Stretch：按 group 分组。</p></div>
+    <div class="topic"><h4><span>10</span>Flashcard Study Deck</h4><p><strong>数据：</strong><code>cards { question, answer }</code>，可加 deck 字段分组。</p><p><strong>视图：</strong>卡片管理 / <code>/study</code> 学习模式。<strong>概念：</strong>用 state 记录当前索引和翻面状态，纯 hooks 练习。</p><p class="stretch">Stretch：学习前洗牌。</p></div>
+  </div>
+
+  <div class="callout">
+    <strong>C. 自拟题目：</strong>可以，但必须“similar scope”，并且 V3 要求先提交 pitch 说明 tech stack 和核心功能，取得老师批准，确保原创且规模合适。最稳的做法是从上面 10 个里选一个，再换一个你真正觉得有用/有趣的数据领域。
+  </div>
+
+  <table style="margin-top:18px">
+    <thead><tr><th style="width:28%">选题</th><th>最直接的 Module 组合</th></tr></thead>
+    <tbody>
+      <tr><td>To-Do / Flashcard / Habit</td><td>Module 10（ToDo MERN）+ Module 6（useState / useEffect）+ Module 5（状态）</td></tr>
+      <tr><td>Recipe / Book / Mini Blog</td><td>Module 8（REST + Mongoose）+ Module 7（<code>:id</code> 详情路由）+ Module 10（book-store 结构）</td></tr>
+      <tr><td>Expense / Contact / Watchlist</td><td>Module 6（派生状态、useMemo 搜索）+ Module 8（筛选 / regex 查询）+ Module 7（视图切换）</td></tr>
+      <tr><td>Markdown Notes</td><td>Module 4（表单与组件）+ Module 6（受控 textarea）+ Module 8（CRUD API）</td></tr>
+      <tr><td>老师示例方向</td><td>先按上表找到同类数据模型，再用 Module 10 做整体骨架；自拟前先 pitch 给老师。</td></tr>
+    </tbody>
+  </table>
+
+  <div id="deepdive">
+    <div class="deep-head"><h3>D. 每个主题可以做什么 Web App（详细拆分）</h3><span class="badge b-info">14 个可直接开做的方案</span></div>
+    <p class="lead">下面把 4 个老师示例方向和 10 个 Guideline 题目逐个落到具体 App。每项都按同一个框架拆：<strong>一句话定位 → 数据模型 → 页面 → CRUD → Interesting Feature → Module 参考 → 不要做 → 演示亮点</strong>。点击标题展开。</p>
+
+    <div class="quicknav">
+      <a href="#d-resource">① Resource Management</a>
+      <a href="#d-music">② Music Player</a>
+      <a href="#d-community">③ Community Dashboard</a>
+      <a href="#d-market">④ Niche Marketplace</a>
+      <a href="#d-todo">⑤ To-Do</a>
+      <a href="#d-recipe">⑥ Recipe Box</a>
+      <a href="#d-book">⑦ Book Tracker</a>
+      <a href="#d-expense">⑧ Expense Tracker</a>
+      <a href="#d-notes">⑨ Markdown Notes</a>
+      <a href="#d-watchlist">⑩ Watchlist</a>
+      <a href="#d-blog">⑪ Mini Blog</a>
+      <a href="#d-habit">⑫ Habit Tracker</a>
+      <a href="#d-contact">⑬ Contact Book</a>
+      <a href="#d-flashcard">⑭ Flashcard Deck</a>
+    </div>
+
+    <div class="callout">
+      <strong>重要区分：</strong>Guideline 里的 “Stretch (optional)” 是做完之后的加分小练习，<strong>不等于</strong> V3 强制要求的 Interesting Feature。下面每个方案都单独给了 Interesting Feature；如果你把 Stretch 做成有研究、有集成度的功能，并写进 proposal，也可以作为候选项，但要跟老师确认。
+    </div>
+
+    <div class="compare">
+      <table>
+        <thead><tr><th>#</th><th>主题</th><th>具体 Web App</th><th>核心数据</th><th>Interesting Feature 方向</th><th>难度</th></tr></thead>
+        <tbody>
+          <tr><td>①</td><td>Resource Management</td><td>LabGear Reserver 设备借还</td><td>resources</td><td>冲突检测 / 可用率可视化</td><td><span class="tag mid">中</span></td></tr>
+          <tr><td>②</td><td>Music Player</td><td>TrackSpace 曲目收藏夹</td><td>tracks</td><td>外部曲目 API / 智能随机</td><td><span class="tag mid">中</span></td></tr>
+          <tr><td>③</td><td>Community Dashboard</td><td>Neighborhood Board 社区看板</td><td>posts</td><td>分类统计 / 活动天气 API</td><td><span class="tag mid">中</span></td></tr>
+          <tr><td>④</td><td>Niche Marketplace</td><td>Campus Market 小众商品橱窗</td><td>items</td><td>价格统计 / 相似推荐</td><td><span class="tag mid">中</span></td></tr>
+          <tr><td>⑤</td><td>To-Do / Task Manager</td><td>TaskFlow 任务管理器</td><td>tasks</td><td>优先级仪表盘 / 激励语 API</td><td><span class="tag easy">易</span></td></tr>
+          <tr><td>⑥</td><td>Recipe Box</td><td>RecipeBox 食谱盒</td><td>recipes</td><td>按现有食材筛选 / 营养 API</td><td><span class="tag easy">易-中</span></td></tr>
+          <tr><td>⑦</td><td>Book Reading Tracker</td><td>ReadShelf 阅读书架</td><td>books</td><td>阅读状态图 / Google Books API</td><td><span class="tag easy">易</span></td></tr>
+          <tr><td>⑧</td><td>Expense / Budget Tracker</td><td>BalanceLy 收支记账</td><td>transactions</td><td>分类占比图 / 汇率 API</td><td><span class="tag easy">易-中</span></td></tr>
+          <tr><td>⑨</td><td>Markdown Notes App</td><td>NotePad MD 笔记</td><td>notes</td><td>Markdown 渲染 / 字数统计</td><td><span class="tag easy">易</span></td></tr>
+          <tr><td>⑩</td><td>Movie / Show Watchlist</td><td>WatchLater 待看清单</td><td>titles</td><td>OMDb 查片 / 类型分布</td><td><span class="tag easy">易</span></td></tr>
+          <tr><td>⑪</td><td>Mini Blog</td><td>DevNotes 单作者博客</td><td>posts</td><td>阅读时长 / 摘要生成器</td><td><span class="tag easy">易-中</span></td></tr>
+          <tr><td>⑫</td><td>Habit Tracker</td><td>DailyStreak 习惯打卡</td><td>habits</td><td>连续天数 streak / 热力图</td><td><span class="tag mid">中</span></td></tr>
+          <tr><td>⑬</td><td>Contact Book</td><td>Contacts Lite 通讯录</td><td>contacts</td><td>服务端 regex 搜索 / 重复检测</td><td><span class="tag easy">易</span></td></tr>
+          <tr><td>⑭</td><td>Flashcard Study Deck</td><td>DeckMaster 抽认卡</td><td>cards</td><td>洗牌 + 翻牌 + 计分 / 简化复习</td><td><span class="tag easy">易-中</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:26px">展开查看每个主题</h3>
+
+    <details class="deep" id="d-resource">
+      <summary><strong>① Resource Management</strong><span class="tag mid">中</span><span>→ LabGear Reserver：实验室设备借还</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>管理一组可借出的设备/资源，记录状态、借给谁、什么时候归还，重点是“可用 / 借出 / 维护”的状态流转。</dd>
+        <dt>数据模型</dt><dd><code>resources { name, category, status, borrower, dueDate }</code>；<code>status ∈ available | borrowed | maintenance</code>。一个 collection 足够。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 资源列表 + 状态筛选；<code>/resources/new</code> 新增/编辑；<code>/resources/:id</code> 详情与借还操作。</dd>
+        <dt>CRUD 与交互</dt><dd>新增资源；按状态/类别读取；点“借出”写入 borrower + dueDate 并改 status；点“归还”清掉 borrower；删除报废资源。</dd>
+        <dt>Interesting Feature</dt><dd>① <strong>冲突检测</strong>：同一 borrower 在相同 dueDate 已有同类资源时提示不能借（专门工具）；② 各类别可用率的可视化条形图（独特数据可视化）。二选一并写进 proposal。</dd>
+        <dt>Module 参考</dt><dd>Module 8 <span class="folder">book-store-api-checkpoints</span> 做 CRUD；Module 6 做状态统计；Module 7 做筛选视图；Module 10 <span class="folder">book-store-starter</span> 做整体结构。</dd>
+        <dt>不要做</dt><dd>不要做登录、二维码、真实日历同步、邮件提醒；不要把“预约系统”做成复杂排班。</dd>
+        <dt>演示亮点</dt><dd>现场把一条资源改成 maintenance，列表和统计立刻变化；再加一条同类资源触发冲突提示。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-music">
+      <summary><strong>② Music Player</strong><span class="tag mid">中</span><span>→ TrackSpace：曲目收藏与播放列表</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>做一个曲目资料库 + 收藏夹，不托管音频本身，用外部链接或嵌入播放器展示“播放”概念。</dd>
+        <dt>数据模型</dt><dd><code>tracks { title, artist, album, genre, favorite, embedUrl }</code>；<code>favorite</code> 用布尔值切换。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 曲目列表 + 搜索；<code>/tracks/:id</code> 单曲详情与嵌入播放；<code>/favorites</code> 收藏页。</dd>
+        <dt>CRUD 与交互</dt><dd>手动新增/编辑/删除曲目；读取列表和详情；切换 favorite；按 genre 或关键字过滤。</dd>
+        <dt>Interesting Feature</dt><dd>① 接 iTunes Search API：输入歌名自动抓 artist/album 填表（外部 API）；② “智能随机播放”：按 genre 均衡抽签而不是纯随机（专门工具）。网络不稳时用本地 JSON 兜底。</dd>
+        <dt>Module 参考</dt><dd>Module 6 <span class="folder">crypto-tracker.html</span> 和 Movie-Night hooks 做外部 fetch；Module 8 做 CRUD；Module 3 <span class="folder">Public-API-Demo-JINRAN-300395016/</span> 看公共 API；Module 7 做 favorites 路由。</dd>
+        <dt>不要做</dt><dd>不要做音频文件上传/流媒体后端、多人共享播放列表、登录；只存元数据和链接。</dd>
+        <dt>演示亮点</dt><dd>用 API 查一首歌自动填表；切换收藏后 <code>/favorites</code> 立即更新。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-community">
+      <summary><strong>③ Community Dashboard</strong><span class="tag mid">中</span><span>→ Neighborhood Board：社区公告/活动看板</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>单作者的社区信息墙：公告、活动、求助三类帖子，带状态处理和简单统计。</dd>
+        <dt>数据模型</dt><dd><code>posts { title, body, category, status, eventDate }</code>；<code>category ∈ notice | event | help</code>，<code>status ∈ open | done</code>。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 看板 + 分类筛选；<code>/posts/:id</code> 帖子详情；<code>/new</code> 发帖/编辑。</dd>
+        <dt>CRUD 与交互</dt><dd>发帖；按分类读取；把 help 标记 done；编辑活动日期；删除过期帖子。</dd>
+        <dt>Interesting Feature</dt><dd>① 用 React 计算各分类/状态数量并画简单条形图（独特数据可视化）；② 活动帖接天气 API 显示 eventDate 天气提示（外部 API）。</dd>
+        <dt>Module 参考</dt><dd>Module 8 做 <code>find({ category })</code> 和状态更新；Module 6 用 <code>useMemo</code> 做统计；Module 7 做详情路由；Module 10 做端到端模板。</dd>
+        <dt>不要做</dt><dd>不要做用户注册、评论、实时聊天、通知推送；它只是“看板”，不是社交平台。</dd>
+        <dt>演示亮点</dt><dd>把一条 help 改成 done，顶部统计数字和筛选结果同步变化。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-market">
+      <summary><strong>④ Niche Marketplace</strong><span class="tag mid">中</span><span>→ Campus Market：小众商品橱窗</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>做一个“只展示、不结算”的小众市场，例如校园二手教材、模型、手办或二手器材橱窗。</dd>
+        <dt>数据模型</dt><dd><code>items { title, price, condition, category, available, contactNote }</code>；<code>available</code> 控制是否在售。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 商品列表 + 类别/在售筛选；<code>/items/:id</code> 商品详情；<code>/new</code> 上架/编辑。</dd>
+        <dt>CRUD 与交互</dt><dd>上架商品；读取详情；改价、改 available（卖出下架）；删除下架商品。</dd>
+        <dt>Interesting Feature</dt><dd>① 计算各类别平均价/最高价并用条形图展示（独特数据可视化）；② 按 category + price 接近度推荐 3 个相似商品（专门工具）。</dd>
+        <dt>Module 参考</dt><dd>Module 8 做筛选与更新；Module 6 做派生统计；Module 7 做 <code>:id</code> 详情；Module 10 <span class="folder">book-store-checkpoints</span> 几乎可以照结构改字段。</dd>
+        <dt>不要做</dt><dd>不要做购物车结算、支付、登录、图片上传；联系方式只存文本。</dd>
+        <dt>演示亮点</dt><dd>把一件商品标成 sold，列表默认隐藏它，平均价统计同步变化。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-todo">
+      <summary><strong>⑤ Personal To-Do / Task Manager</strong><span class="tag easy">易</span><span>→ TaskFlow：任务管理器</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>Guideline 第 1 个、也是最稳的选择：把任务从新增到完成再到删除完整走通。</dd>
+        <dt>数据模型</dt><dd><code>tasks { title, done, priority, createdAt }</code>；可加 <code>dueDate</code> 作为 Stretch。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 全部任务；<code>/tasks/new</code> 新增/编辑；<code>/completed</code> 已完成页。</dd>
+        <dt>CRUD 与交互</dt><dd>新增任务；读取全部/已完成；切换 done；编辑 title/priority；删除任务。</dd>
+        <dt>Interesting Feature</dt><dd>① 优先级仪表盘：按 high/medium/low 统计并画图（独特数据可视化）；② 完成任务时从公共名言 API 拉一句激励语（外部 API）。</dd>
+        <dt>Module 参考</dt><dd>Module 10 <span class="folder">ToDo MERN-TUTORIAL.pdf</span> 直接对题；Module 5/6 做 state 与状态切换；Module 7 做第三个视图。</dd>
+        <dt>不要做</dt><dd>不要做重复任务、子任务树、团队协作、登录；保持一个 collection、一个表单。</dd>
+        <dt>演示亮点</dt><dd>现场新增一条 high priority 任务并切换 done，观察统计与已完成页联动。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-recipe">
+      <summary><strong>⑥ Recipe Box</strong><span class="tag easy">易-中</span><span>→ RecipeBox：个人食谱盒</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>收藏自己的食谱，列表看概要，详情页看完整材料和步骤。</dd>
+        <dt>数据模型</dt><dd><code>recipes { title, ingredients: [String], steps: [String], tags: [String] }</code>；数组字段是重点。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 食谱列表 + tag 筛选；<code>/recipes/:id</code> 详情；<code>/recipes/new</code> 新增/编辑。</dd>
+        <dt>CRUD 与交互</dt><dd>新增食谱（材料/步骤用多行输入拆成数组）；按 tag 读取；编辑步骤；删除食谱。</dd>
+        <dt>Interesting Feature</dt><dd>① “我有的食材”筛选器：输入几个 ingredient，找出至少包含它们的食谱（专门工具）；② 接营养 API 显示大致热量（外部 API）。</dd>
+        <dt>Module 参考</dt><dd>Module 8 看数组在 Mongoose 里怎么存；Module 7 的 <code>:id</code> 详情页；Module 10 <span class="folder">book-store</span> 结构；Module 4 练 map/keys 渲染数组。</dd>
+        <dt>不要做</dt><dd>不要做图片上传、菜单日历、多人共享；材料/步骤纯文本即可。</dd>
+        <dt>演示亮点</dt><dd>输入 “egg, cheese” 立即筛出相关食谱；打开详情看数组渲染成步骤列表。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-book">
+      <summary><strong>⑦ Book Reading Tracker</strong><span class="tag easy">易</span><span>→ ReadShelf：阅读书架</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>把书分成想读 / 在读 / 已读，记录评分和笔记，状态切换是核心交互。</dd>
+        <dt>数据模型</dt><dd><code>books { title, author, status, rating, notes }</code>；<code>status ∈ to-read | reading | finished</code>。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 书架 + status 筛选；<code>/books/new</code> 新增/编辑；可选 <code>/stats</code> 阅读概览。</dd>
+        <dt>CRUD 与交互</dt><dd>加书；按状态查询；切换状态；给已读书打分、写笔记；删除书。</dd>
+        <dt>Interesting Feature</dt><dd>① 三种状态的堆叠条形图 + 平均评分（独特数据可视化）；② 输入书名调 Google Books API 自动填 author（外部 API）。</dd>
+        <dt>Module 参考</dt><dd>Module 8 的 <code>find({ status })</code>；Module 6 派生状态；Module 3 外部 API fetch；Module 7 多视图。</dd>
+        <dt>不要做</dt><dd>不要做电子书阅读器、OCR、社交书评；只做元数据管理。</dd>
+        <dt>演示亮点</dt><dd>把一本 to-read 改成 finished 并打分，书架筛选和统计同时更新。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-expense">
+      <summary><strong>⑧ Expense / Budget Tracker</strong><span class="tag easy">易-中</span><span>→ BalanceLy：收支记账</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>记录收入/支出，余额由前端根据数据算出来，不在数据库里存一个“总数”。</dd>
+        <dt>数据模型</dt><dd><code>transactions { description, amount, type, category, date }</code>；<code>type ∈ income | expense</code>。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 流水 + 余额；<code>/transactions/new</code> 新增；可选 <code>/stats</code> 分类占比。</dd>
+        <dt>CRUD 与交互</dt><dd>新增流水；读取全部/按 type 过滤；编辑金额或类别；删除流水后余额自动重算。</dd>
+        <dt>Interesting Feature</dt><dd>① 按 category 汇总收支并用 CSS 条形图展示（独特数据可视化）；② 接汇率 API 把金额换算成另一种货币（外部 API）。</dd>
+        <dt>Module 参考</dt><dd>Module 6 <span class="folder">useMemo</span> / derived state 是核心；Module 8 做 CRUD；Module 4 练受控表单；Module 7 做 stats 视图。</dd>
+        <dt>不要做</dt><dd>不要接银行 API、不要登录、不要支付；Guideline 明确“余额在 React 里算”。</dd>
+        <dt>演示亮点</dt><dd>现场删掉一笔 expense，余额和分类占比一起变，证明数据是算出来的。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-notes">
+      <summary><strong>⑨ Markdown Notes App</strong><span class="tag easy">易</span><span>→ NotePad MD：Markdown 笔记</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>最小笔记应用：列表 + 编辑器，保存后能看到 Markdown 渲染效果。</dd>
+        <dt>数据模型</dt><dd><code>notes { title, body, updatedAt }</code>。<code>updatedAt</code> 由后端或保存时写入。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 笔记列表；<code>/notes/:id</code> 编辑器；可选 <code>/notes/:id?preview=1</code> 预览。</dd>
+        <dt>CRUD 与交互</dt><dd>新建笔记；按 id 加载单条；编辑 title/body 并保存；删除笔记。</dd>
+        <dt>Interesting Feature</dt><dd>① 用小 Markdown 库把 body 渲染成 HTML（Guideline Stretch，研究后写进 proposal）；② 自动计算字数/预计阅读时间并高亮标题（专门工具）。</dd>
+        <dt>Module 参考</dt><dd>Module 6 受控 textarea + <code>useEffect</code> 加载单条；Module 4 表单组件；Module 8 CRUD；Module 7 路由参数。</dd>
+        <dt>不要做</dt><dd>不要做富文本编辑器、文件上传、协作编辑、登录。</dd>
+        <dt>演示亮点</dt><dd>在编辑器里输入 <code># 标题</code> 和 <code>**粗体**</code>，保存后预览正确渲染。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-watchlist">
+      <summary><strong>⑩ Movie / Show Watchlist</strong><span class="tag easy">易</span><span>→ WatchLater：待看清单</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>记录想看和看过的影视，watched 布尔切换 + 评分是主交互。</dd>
+        <dt>数据模型</dt><dd><code>titles { name, genre, watched, rating }</code>；可加 <code>year</code>。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 待看列表；<code>/watched</code> 已看列表；<code>/titles/new</code> 新增/编辑。</dd>
+        <dt>CRUD 与交互</dt><dd>新增影视；切换 watched；评分；按 genre 过滤；删除条目。</dd>
+        <dt>Interesting Feature</dt><dd>① 接 OMDb API 按片名自动填 genre/year（外部 API）；② 按 genre 统计已看数量并画分布图（独特数据可视化）。</dd>
+        <dt>Module 参考</dt><dd>Module 5 <span class="folder">MovieNightPart2codeReza</span> 的 toggle watched；Module 6 派生状态/筛选；Module 7 的 <code>/watched</code> 路由；Module 8 CRUD。</dd>
+        <dt>不要做</dt><dd>不要做视频播放/托管、实时同步、评论；只存条目元数据。</dd>
+        <dt>演示亮点</dt><dd>把一条待看切成已看并打分，<code>/watched</code> 路由立刻出现该条目。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-blog">
+      <summary><strong>⑪ Mini Blog</strong><span class="tag easy">易-中</span><span>→ DevNotes：单作者博客</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>用最少字段展示 React Router 参数：列表 → 单篇 → 写/改文章。</dd>
+        <dt>数据模型</dt><dd><code>posts { title, body, createdAt }</code>；可按 createdAt 倒序。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 文章列表；<code>/posts/:id</code> 单篇；<code>/posts/new</code> 和 <code>/posts/:id/edit</code> 写/改。</dd>
+        <dt>CRUD 与交互</dt><dd>写文章；读取列表和单篇；编辑正文；删除文章；列表按时间倒序。</dd>
+        <dt>Interesting Feature</dt><dd>① 自动生成阅读时长 + 列表摘要（专门工具）；② 用 Markdown 库渲染正文（外部库集成）。</dd>
+        <dt>Module 参考</dt><dd>Module 7 的 <code>:id</code> 路由是重点；Module 8 做排序与 CRUD；Module 10 <span class="folder">book-store</span> 路线几乎同构。</dd>
+        <dt>不要做</dt><dd>不要做评论、标签云、图片上传、用户登录；单作者即可。</dd>
+        <dt>演示亮点</dt><dd>打开任意单篇 URL，再回列表确认倒序和摘要正确。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-habit">
+      <summary><strong>⑫ Habit Tracker</strong><span class="tag mid">中</span><span>→ DailyStreak：习惯打卡</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>每天给习惯打勾，核心是“更新文档里的日期数组”并从数组算出连续天数。</dd>
+        <dt>数据模型</dt><dd><code>habits { name, completedDates: [String] }</code>；日期用 <code>YYYY-MM-DD</code> 字符串，Guideline 原文示例。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 今日打卡列表；<code>/habits/new</code> 新增习惯；可选 <code>/stats</code> 连续天数。</dd>
+        <dt>CRUD 与交互</dt><dd>新增习惯；读取今日状态；点打卡把今天日期 push 进数组；再点取消；删除习惯。</dd>
+        <dt>Interesting Feature</dt><dd>① 计算 streak：从今天往前数连续完成的天数（Guideline Stretch，研究后写进 proposal）；② 近 7 天小热力图（独特数据可视化）。</dd>
+        <dt>Module 参考</dt><dd>Module 8 看数组字段怎么 <code>$push</code>/更新；Module 6 做派生计算；Module 5 练 toggle；Module 7 做 stats 视图。</dd>
+        <dt>不要做</dt><dd>不要做推送提醒、邮件、账号系统；日期用本地字符串即可。</dd>
+        <dt>演示亮点</dt><dd>现场给某习惯补上昨天和今天的日期，streak 从 0 变成 2。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-contact">
+      <summary><strong>⑬ Contact Book</strong><span class="tag easy">易</span><span>→ Contacts Lite：可搜索通讯录</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>标准 CRUD + 受控搜索框，是最容易把 API 和 state 都练到的题目。</dd>
+        <dt>数据模型</dt><dd><code>contacts { name, email, phone, group }</code>；<code>group</code> 例如 friends / work / family。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 列表 + 搜索；<code>/contacts/new</code> 新增/编辑；<code>/groups</code> 分组视图（可选）。</dd>
+        <dt>CRUD 与交互</dt><dd>新增联系人；按 name 搜索；编辑电话/分组；删除联系人；按 group 过滤。</dd>
+        <dt>Interesting Feature</dt><dd>① 服务端 MongoDB regex 查询（<code>find({ name: { $regex: q, $options: 'i' } })</code>），而不是只在前端过滤；② 检测疑似重复联系人（同名或同 email）并提示。</dd>
+        <dt>Module 参考</dt><dd>Module 6 <span class="folder">useMemo</span> 搜索练习；Module 8 query string / regex；Module 3 外部/公共 API 数据流；Module 7 分组视图。</dd>
+        <dt>不要做</dt><dd>不要导入 Google Contacts、不要登录、不要自动同步手机通讯录。</dd>
+        <dt>演示亮点</dt><dd>输入部分姓名触发服务端搜索；再输入重复 email 看提示。</dd>
+      </dl></div>
+    </details>
+
+    <details class="deep" id="d-flashcard">
+      <summary><strong>⑭ Flashcard Study Deck</strong><span class="tag easy">易-中</span><span>→ DeckMaster：抽认卡学习</span></summary>
+      <div class="deep-body"><dl>
+        <dt>一句话</dt><dd>管理卡片 + 进入 <code>/study</code> 一张张翻，是最纯的 hooks 练习。</dd>
+        <dt>数据模型</dt><dd><code>cards { question, answer, deck }</code>；<code>deck</code> 可选，用来分组。</dd>
+        <dt>页面 / 路由</dt><dd><code>/</code> 卡片管理；<code>/cards/new</code> 新增/编辑；<code>/study</code> 学习模式。</dd>
+        <dt>CRUD 与交互</dt><dd>新增/删除卡片；学习模式点卡片翻面；下一张；记录“我会 / 我不会”。</dd>
+        <dt>Interesting Feature</dt><dd>① 学习前洗牌 + 翻面 + 正确率统计（Guideline Stretch 研究后做成正式功能）；② 简化“间隔重复”：根据上次结果决定卡片隔几天再出现。</dd>
+        <dt>Module 参考</dt><dd>Module 5/6 的 state 与翻面逻辑；Module 7 <code>/study</code> 路由；Module 8 CRUD；Module 10 做整体骨架。</dd>
+        <dt>不要做</dt><dd>不要做文件上传导入卡片、复杂算法、登录；先用手动录入。</dd>
+        <dt>演示亮点</dt><dd>在 <code>/study</code> 洗牌、翻面、标记“会/不会”，最后显示正确率。</dd>
+      </dl></div>
+    </details>
+
+    <div class="callout">
+      <strong>怎么选？</strong>想最稳：⑤ To-Do、⑬ Contact Book、⑩ Watchlist、⑨ Markdown Notes。想拿 Interesting Feature 高分：① 冲突检测、④ 价格统计、⑧ 分类占比图、⑭ 简化间隔重复。只要记住：<strong>先做一个 slice 端到端，再考虑 Stretch。</strong>
+    </div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2><span class="num">05</span>推荐落地路线</h2>
+  <p class="lead">按 PDF 的 “Build one slice end to end first” 建议走，不要先把所有页面做完再接 API。</p>
+  <div class="steps">
+    <div class="step"><h3>先定一个 1-collection 数据模型</h3><p>参考 Guideline 的 10 个题目，字段控制在 3–5 个。写进 proposal：题目、技术栈、核心功能、Interesting Feature。</p></div>
+    <div class="step"><h3>用 Module 8 先做后端 4 条路由</h3><p>从 <span class="folder">book-store-api-checkpoints/step-05-connect → final</span> 学连接、schema/model、seed、CRUD、modules 拆分。先用浏览器或 Postman 测通。</p></div>
+    <div class="step"><h3>用 Module 6 + 7 接前端</h3><p><code>useEffect</code> 里 fetch，<code>useState</code> 管表单和弹层，React Router 做 2–3 个视图。参考 Module 10 的 <span class="folder">checkpoints/step-04-api → step-10-filter</span> 看整体接线。</p></div>
+    <div class="step"><h3>加 1 个 Interesting Feature</h3><p>三类最容易做：外部 API（天气 / 汇率 / 名言 / 加密货币）、独特的数据可视化、专门工具（排序 / 筛选 / 统计 / 导入导出）。参考 Module 6 的 <span class="folder">crypto-tracker.html</span>。必须在 proposal 里写明，并在 README 里说明研究与实现。</p></div>
+    <div class="step"><h3>删掉硬编码，补 README 和 Git 记录</h3><p>前端所有数据都从 API 来；README 写清运行方式、API 路由和难点；commit 小而频繁，history 要能看出每个人做了什么。</p></div>
+    <div class="step"><h3>按“现场改码”标准复习</h3><p>自己能解释每条路由、每个 state、每个 effect。练习现场改一个 UI 文案、加一个字段、改一条筛选逻辑——这是 V3 里 30% 的分数。</p></div>
+  </div>
+
+  <h3 style="margin-top:26px">最小 API 骨架示意</h3>
+  <pre><span class="k">// Express：至少 4 条路由，覆盖 CRUD（以 items 为例）</span>
+<span class="b">GET</span>    /api/items        <span class="k">// Read all</span>
+<span class="b">GET</span>    /api/items/:id    <span class="k">// Read one</span>
+<span class="b">POST</span>   /api/items        <span class="k">// Create</span>
+<span class="b">PUT</span>    /api/items/:id    <span class="k">// Update</span>
+<span class="b">DELETE</span> /api/items/:id    <span class="k">// Delete</span>
+
+<span class="k">// React：2–3 个视图即可</span>
+/                 <span class="y">列表 + 新增</span>
+/items/:id        <span class="y">详情 / 编辑</span>
+/study 或 /stats  <span class="y">Interesting Feature 的展示页</span></pre>
+</section>
+
+<section id="recipebox-build">
+  <h2><span class="num">06</span>RecipeBox 建立过程（已完成示例）</h2>
+  <p class="lead">这一节把上面“Recipe Box”选题真正落成一个项目。成品目录是 <a href="./recipebox/">./recipebox/</a>；应用界面、菜谱数据和代码全部英文，<a href="./recipebox/README.md">README.md</a> 为英文说明，<a href="./recipebox/README.zh-CN.md">README.zh-CN.md</a> 是额外中文说明。</p>
+
+  <div class="callout">
+    <strong>核心取舍：</strong>只做 1 个 collection、4 条基础 CRUD 路由 + 1 条 Interesting Feature 路由、4 个前端视图；不做登录、支付、上传、实时和部署。这样最符合 PDF 里 “Build the smallest thing that exercises every concept. Then stop.” 的原则。
+  </div>
+
+  <div class="steps">
+    <div class="step"><h3>锁定选题与范围</h3><p>从 Guideline 的 10 个题目里选 Recipe Box，把主题定为 Persian / Chinese / Japanese 三类菜系混合，共 20 道菜。数据只用 <code>title / ingredients[] / steps[] / tags[]</code> 四个字段，tags 第一项固定为菜系。</p></div>
+    <div class="step"><h3>搭建前后端骨架</h3><p>建立 <span class="folder">recipebox/server/</span> 与 <span class="folder">recipebox/client/</span>。后端用 Express + Mongoose，前端用 Vite + React。加入版本固定的 <code>package.json</code>、<code>vite.config.js</code>、<code>.gitignore</code> 和 README。Vite 把 <code>/api</code> 代理到 Express。</p></div>
+    <div class="step"><h3>定义数据模型与种子数据</h3><p>在 <span class="folder">server/models/Recipe.js</span> 定义 Mongoose schema，在 <span class="folder">server/scripts/seed.js</span> 写入 20 道全英文菜谱：波斯菜 7 道、中国菜 7 道、日本菜 6 道。材料与步骤都是字符串数组，直接对应“数组字段是重点”的要求。</p></div>
+    <div class="step"><h3>实现 REST API</h3><p><span class="folder">server/routes/recipes.js</span> 实现 <code>GET /</code>、<code>GET /:id</code>、<code>POST /</code>、<code>PUT /:id</code>、<code>DELETE /:id</code>，并支持 <code>?tag=Persian</code> 这类标签筛选。新增/更新时用 <code>buildRecipeData()</code> 校验标题、材料和步骤，避免脏数据。</p></div>
+    <div class="step"><h3>实现 Interesting Feature</h3><p>额外加 <code>POST /api/recipes/match</code>：把用户输入的食材归一化后，与每道菜的 <code>ingredients</code> 做包含匹配，返回 <code>matched</code>、<code>missing</code>、<code>count</code> 和 <code>coverage</code>，按命中数量与覆盖率排序。它不是普通 CRUD，而是“专门工具”型功能。</p></div>
+    <div class="step"><h3>实现 React API 层与组件</h3><p><span class="folder">client/src/api/recipes.js</span> 统一封装 fetch；组件拆成 <code>Header</code>、<code>TagFilter</code>、<code>PantryMatcher</code>、<code>RecipeCard</code>、<code>RecipeForm</code>。表单用 <code>useState</code> 管理多行文本，提交时拆成数组。</p></div>
+    <div class="step"><h3>实现页面与路由</h3><p>React Router 提供 4 个视图：<code>/</code> 列表 + tag 筛选 + Pantry Match，<code>/recipes/:id</code> 详情，<code>/recipes/new</code> 新增，<code>/recipes/:id/edit</code> 编辑；再加 <code>NotFoundPage</code> 兜底。详情页把材料和步骤分别渲染成列表和有序列表。</p></div>
+    <div class="step"><h3>做样式与可读性</h3><p><span class="folder">client/src/styles.css</span> 使用暖色主题：三种菜系各自有强调色，卡片显示菜系标签和 tag chip；命中 Pantry Match 时显示绿色百分比和 matched / missing 信息。布局响应式，手机也能用。</p></div>
+    <div class="step"><h3>验证与交付</h3><p>安装依赖、构建前端、连接本机 MongoDB 执行 seed，然后用脚本实测 CRUD、tag 筛选、Pantry Match 和构建后的页面。最后补英文 README 与中文 README，写清运行命令、API 路由和现场改码提示。</p></div>
+  </div>
+
+  <h3 style="margin-top:26px">阶段产出对照</h3>
+  <table>
+    <thead><tr><th style="width:16%">阶段</th><th style="width:30%">产出</th><th>关键文件 / 验证点</th></tr></thead>
+    <tbody>
+      <tr><td>规划</td><td>1 collection、20 道菜、4 视图</td><td>菜系数 7 / 7 / 6；不做登录、支付、上传、实时</td></tr>
+      <tr><td>后端</td><td>Mongoose 模型 + 6 条路由</td><td><span class="folder">server/models/Recipe.js</span>、<span class="folder">server/routes/recipes.js</span></td></tr>
+      <tr><td>数据</td><td>20 道全英文食谱</td><td><span class="folder">server/scripts/seed.js</span>；<code>npm run seed</code></td></tr>
+      <tr><td>前端</td><td>列表 / 详情 / 新增 / 编辑</td><td><span class="folder">client/src/pages/</span>、<span class="folder">client/src/components/</span></td></tr>
+      <tr><td>特色功能</td><td>Pantry Match 食材匹配</td><td><code>POST /api/recipes/match</code>；输入 <code>egg, cheese</code> 验证</td></tr>
+      <tr><td>文档</td><td>英文 + 中文 README</td><td><a href="./recipebox/README.md">README.md</a>、<a href="./recipebox/README.zh-CN.md">README.zh-CN.md</a></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:26px">实际运行命令</h3>
+  <pre><span class="k"># 终端 1：后端</span>
+cd recipebox/server
+cp .env.example .env
+npm install
+npm run seed
+npm start          <span class="y"># API: http://localhost:5001</span>
+
+<span class="k"># 终端 2：前端</span>
+cd recipebox/client
+npm install
+npm run dev        <span class="y"># React: http://localhost:5173</span>
+
+<span class="k"># 或者构建后只跑 Express</span>
+cd recipebox/client
+npm run build
+cd ../server
+npm start          <span class="y"># http://localhost:5001</span></pre>
+
+  <div class="callout">
+    <strong>为什么是 5001？</strong>macOS 的 AirPlay Receiver 占用了 5000 端口，直接跑会出现 <code>EADDRINUSE</code>。项目已经把后端默认端口、Vite 代理和 README 全部统一改成 5001。
+  </div>
+
+  <div class="callout red">
+    <strong>实测结果：</strong>前端 <code>npm run build</code> 通过；<code>GET /api/recipes</code> 返回 20 道；<code>?tag=Persian</code> 返回 7 道；<code>egg, cheese</code> 命中 6 道，Miso Ramen 为 100% match；POST / PUT / DELETE 全部通过；构建后的页面由 Express 返回 200。应用文件扫描结果为中文 0 处，中文只存在于单独的 <code>README.zh-CN.md</code>。
+  </div>
+</section>
+
+<section id="checks">
+  <h2><span class="num">07</span>提交前检查清单</h2>
+  <p class="lead">逐项打勾，比多加一个功能更重要。</p>
+  <div class="checklist">
+    <label><input type="checkbox"> 2–3 人一组，Git 仓库链接可访问，commit history 清楚</label>
+    <label><input type="checkbox"> Proposal 已获老师批准（若自拟题目）</label>
+    <label><input type="checkbox"> React 函数组件组合清晰，至少 1 个 stateful component</label>
+    <label><input type="checkbox"> <code>useState</code> + 有意义的 <code>useEffect</code>（异步函数在 effect 内部定义）</label>
+    <label><input type="checkbox"> React Router 至少 2–3 个可导航视图</label>
+    <label><input type="checkbox"> 前端 fetch/axios 调自己的后端，没有硬编码假数据</label>
+    <label><input type="checkbox"> Express 至少 4 条 CRUD 路由，MongoDB 数据真的持久化</label>
+    <label><input type="checkbox"> 有 1 个已研究、已实现、已写进 proposal 的 Interesting Feature</label>
+    <label><input type="checkbox"> 没有做不必要的登录 / 支付 / 实时 / 上传 / 线上部署</label>
+    <label><input type="checkbox"> README 含说明、运行步骤、API 路由、难点/有趣点；可选截图</label>
+    <label><input type="checkbox"> 代码原创；Module 项目只作参考，没有整份复制</label>
+    <label><input type="checkbox"> 全组都能现场改 UI 或 API 逻辑并解释代码</label>
+  </div>
+</section>
+
+<section id="sources">
+  <h2><span class="num">08</span>PDF 依据与出处</h2>
+  <ul class="src">
+    <li><a href="./CSIS%203380%20Project%20Description%20V3.pdf" target="_blank" rel="noopener">CSIS 3380 Project Description V3.pdf</a><br>
+      <span class="mini">p.1 — 权重、人数、Project Options、Milestones、Interesting Feature、学术诚信、现场改码；p.2 — Marking Schema 与 Interesting Feature Rubric。</span></li>
+    <li><a href="./final-project-guideline.pdf" target="_blank" rel="noopener">final-project-guideline.pdf</a><br>
+      <span class="mini">p.1 — 技术栈、Guiding principle、6 个 learning outcomes；p.1–2 — Minimum Requirements；p.2 — Explicitly Not Required、结构建议、Deliverables；p.3 — Light Grading Rubric、Ten Project Ideas 开头；p.3–6 — 10 个题目详情；p.6–7 — Tips、Timeline。</span></li>
+  </ul>
+  <div class="callout red">
+    最后提醒：PDF 里反复强调“small, working, well-understood app”。<strong>完成一个贯穿三层的小应用，比做一个漂亮但跑不起来的大应用分数更高。</strong>
+  </div>
+</section>
+
+</main>
+
+<footer>CSIS 3380 Final Project · 选题与 Module 参考分析 · 本页为本地静态页面，无外部依赖</footer>
+</body>
+</html>
